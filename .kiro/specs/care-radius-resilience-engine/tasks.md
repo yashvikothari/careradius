@@ -115,28 +115,28 @@ Rules that apply to every task:
 - [x] 3. Checkpoint - Ensure engine tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 4. Shared validation and wire format
-  - [ ] 4.1 Implement validation, limits, and wire types
+- [x] 4. Shared validation and wire format
+  - [x] 4.1 Implement validation, limits, and wire types
     - Create `src/validation/limits.ts` (`LIMITS`) and `src/validation/board-schema.ts` (`validateBoardRequest`, `ruleMessage`, `RuleCode`, `WireBoard`, `LiveResponse`)
     - Strict schema (unknown fields rejected), 1 to 5 anchors, 1 to 3 homes, integer minutes 1 to 30, finite in-range coordinates, known types, labels of at most 40 code points, body over 65536 bytes rejected
     - Messages come from a fixed table keyed by `RuleCode` and never echo values. Pure code, usable by client and server
     - _Requirements: 3.6, 11.1, 11.2, 11.3, 11.4, 11.5, 11.6, 11.7, 11.8, 11.9_
 
-  - [ ]* 4.2 Write property test for validation
+  - [x] 4.2 Write property test for validation
     - **Property 14: Validation accepts a request if and only if it meets every limit**
     - **Validates: Requirements 11.1, 11.2, 11.3, 11.4, 11.5, 11.6, 11.7, 20.8**
 
-  - [ ]* 4.3 Write property test for non-echoing rejections
+  - [x] 4.3 Write property test for non-echoing rejections
     - **Property 15: Rejection messages never echo input**
     - **Validates: Requirements 11.8**
 
-- [ ] 5. Sample_Board
-  - [ ] 5.1 Create the bundled synthetic Sample_Board
+- [x] 5. Sample_Board
+  - [x] 5.1 Create the bundled synthetic Sample_Board
     - Create `src/sample/sample-board.ts` with 5 Ahmedabad anchors (2 Caregiver at 20 min, 2 Hospital at 15 min, 1 Office "Office (Ashram Road)" at 20 min), 3 homes, and the invented integer minutes from the design table (Prahlad Nagar 14, 17, 11, 8, 15; Bopal 26, 12, 13, 22, 14; Chandkheda 12, 24, 10, 17, 26, in the order C1, C2, H1, H2, O)
     - Values are synthetic, not copied from any provider response. The Office anchor gets no failover toggle (only Caregiver and Hospital anchors do)
     - _Requirements: 2.5, 7.5_
 
-  - [ ]* 5.2 Write Sample_Board unit tests
+  - [x] 5.2 Write Sample_Board unit tests
     - At buffer 0: Prahlad Nagar is Resilient, Bopal is Fragile with fragile anchors C2 and H1, Chandkheda is Outside_Limits with a `relax` hint of exactly one increase of 6 minutes on the Office anchor (shown as "Increase Office (Ashram Road) limit by 6 min", 20 + 6 at most 30), and Caregiver and Hospital allowed minutes are unchanged
     - Care_Margin values match the design table, for example Bopal and C1 is -6 and Chandkheda and the Office is -6
     - Slider checks: Prahlad Nagar is Resilient at buffers 0 to 3, Fragile at 4 and 5, and Outside_Limits at 6 with an Office +1 hint. Bopal is Fragile at buffers 0 to 2 and Outside_Limits with `critical-fails` from 3. Chandkheda has Office +9 at buffer 3, +10 at buffer 4, `exceeds-limit` at buffer 5, and `critical-fails` at buffer 6

@@ -175,3 +175,5 @@ node_modules/
 credentials.json
 *credentials*.json
 amplify_outputs.json
+
+.vitest/
