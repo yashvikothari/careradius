@@ -1,0 +1,57 @@
+import babelParser from "@babel/eslint-parser";
+
+// The parser uses inline Babel options (no babel config file) so Next.js keeps its SWC compiler.
+// typescript-eslint is not used because it does not yet support TypeScript 7.
+const tsParserOptions = {
+  requireConfigFile: false,
+  babelOptions: {
+    babelrc: false,
+    configFile: false,
+    parserOpts: { plugins: ["jsx", "typescript"] },
+  },
+};
+
+// Guest entry must stay free of server, AWS, Turf and persistence code (Requirements 15.7, 20.1).
+// Persistence and Turf are allowed only through dynamic import(), which this rule does not flag.
+const guestRestrictedPatterns = [
+  {
+    group: ["@aws-amplifygen3/*"],
+    message: "Guest entry must not import Amplify Gen 3 packages. Load persistence lazily with import().",
+  },
+  { group: ["@aws-sdk/*"], message: "Guest entry must not import the AWS SDK." },
+  { group: ["@turf/*"], message: "Guest entry must not statically import Turf. Use a dynamic import()." },
+  {
+    group: ["**/server", "**/server/*", "src/server", "src/server/*", "@/server", "@/server/*"],
+    message: "Guest entry must not import src/server.",
+  },
+  {
+    group: [
+      "**/persistence",
+      "**/persistence/*",
+      "src/persistence",
+      "src/persistence/*",
+      "@/persistence",
+      "@/persistence/*",
+    ],
+    message: "Guest entry must not statically import src/persistence. Use a dynamic import().",
+  },
+];
+
+export default [
+  { ignores: [".next/**", ".amplify/**", "node_modules/**", "poc/**", "next-env.d.ts"] },
+  {
+    files: ["**/*.{ts,tsx}"],
+    languageOptions: {
+      parser: babelParser,
+      parserOptions: tsParserOptions,
+      sourceType: "module",
+    },
+  },
+  {
+    files: ["app/page.tsx", "src/client/**/*.{ts,tsx}"],
+    ignores: ["src/client/**/*.test.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": ["error", { patterns: guestRestrictedPatterns }],
+    },
+  },
+];

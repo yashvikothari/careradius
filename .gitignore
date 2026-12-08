@@ -155,3 +155,23 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# PoC provider location data
+poc/output/
+poc/node_modules/
+
+# Care Radius: generated output, secrets, build artifacts
+poc/output/
+.secrets/
+.env*
+!.env.example
+/.amplify/
+.next/
+node_modules/
+
+# Local credential files
+*.pem
+*.key
+credentials.json
+*credentials*.json
+amplify_outputs.json
