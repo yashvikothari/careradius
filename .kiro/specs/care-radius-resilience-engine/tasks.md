@@ -196,24 +196,24 @@ Rules that apply to every task:
     - One idempotency key per click and per retry sequence, state kept across retries, and button disabled while in progress
     - _Requirements: 4.7, 4.9, 12.4, 13.2, 14.3, 14.4, 14.6, 19.7_
 
-- [ ] 8. Routing service
-  - [ ] 8.1 Implement the Routing_Service
+- [x] 8. Routing service
+  - [x] 8.1 Implement the Routing_Service
     - Create `src/server/routing-service.ts` (marked `import "server-only"`) using `@aws-sdk/client-geo-routes`, region `ap-south-1`, default credential chain
     - One `CalculateIsolines` per anchor (`Origin` for Caregiver, `Destination` otherwise, `Thresholds.Time = [allowedMinutes * 60]`, `TravelMode: "Car"`, `IsolineGeometryFormat: "Simple"`). At most two `CalculateRouteMatrix` calls (Caregivers to homes, homes to non-Caregivers), with `RoutingBoundary: { Unbounded: true }`. No traffic parameters. Positions are `[lon, lat]`
     - Convert durations with `estimatedMinutes`. Missing, errored, or non-finite cells become `null`. Return only `{ isolines, minutes }` with `minutes[home][anchor]`. Map SDK errors to a generic upstream error without echoing the SDK message
     - Use the `careradius` profile only when `AWS_PROFILE` is set
     - _Requirements: 3.4, 4.3, 4.4, 5.1, 5.2, 5.3, 6.1, 6.2, 6.3, 6.4, 6.6, 6.7, 18.3, 18.4_
 
-  - [ ]* 8.2 Write property test for direction and request shape
+  - [x] 8.2 Write property test for direction and request shape
     - **Property 11: Direction rule and request shape**
     - Use mocked AWS clients only
     - **Validates: Requirements 3.4, 5.1, 5.2, 5.3, 6.1, 6.2, 6.3, 6.6, 6.7, 20.11**
 
-  - [ ]* 8.3 Write property test for response field whitelist
+  - [x] 8.3 Write property test for response field whitelist
     - **Property 13: Live response contains only the allowed fields**
     - **Validates: Requirements 4.4**
 
-  - [ ]* 8.4 Write routing service unit tests
+  - [x] 8.4 Write routing service unit tests
     - SDK error maps to a generic upstream error, missing `Duration` becomes `null`, matrix is skipped when a direction has no anchors, and region is `ap-south-1`
     - _Requirements: 4.8, 6.7, 18.3, 20.10_
 

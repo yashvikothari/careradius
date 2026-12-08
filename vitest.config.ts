@@ -1,5 +1,8 @@
 import react from "@vitejs/plugin-react";
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
+
+const serverOnlyStub = fileURLToPath(new URL("./tests/server-only-stub.ts", import.meta.url));
 
 // Two projects: jsdom for component tests (*.test.tsx, src/client), node for everything else.
 export default defineConfig({
@@ -8,6 +11,7 @@ export default defineConfig({
     projects: [
       {
         plugins: [react()],
+        resolve: { alias: { "server-only": serverOnlyStub } },
         test: {
           name: "component",
           environment: "jsdom",
@@ -16,6 +20,7 @@ export default defineConfig({
         },
       },
       {
+        resolve: { alias: { "server-only": serverOnlyStub } },
         test: {
           name: "server",
           environment: "node",
@@ -26,3 +31,4 @@ export default defineConfig({
     ],
   },
 });
+
