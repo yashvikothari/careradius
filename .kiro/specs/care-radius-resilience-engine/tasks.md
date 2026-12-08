@@ -34,85 +34,85 @@ Rules that apply to every task:
     - Edit only the root `.gitignore`. Do not touch files under `poc/`
     - _Requirements: 7.6, 17.10_
 
-  - [ ]* 1.4 Write repository hygiene tests
+  - [x] 1.4 Write repository hygiene tests
     - Assert `package.json` has no Bedrock, LLM, or ML packages
     - Assert `.gitignore` lists `poc/output/`, `.secrets/`, `.env*`, and `/.amplify/`
     - Assert no `NEXT_PUBLIC_*` variable name or value holds a secret, and no AWS access key pattern appears in source
     - Assert no `ampx` dependency and no `amplify/backend.ts`
     - _Requirements: 1.2, 7.6, 17.1, 17.7, 17.10, 18.11_
 
-- [ ] 2. Pure Resilience_Engine
-  - [ ] 2.1 Implement engine types and minute helpers
+- [x] 2. Pure Resilience_Engine
+  - [x] 2.1 Implement engine types and minute helpers
     - Create `src/engine/types.ts` (`AnchorType`, `Anchor`, `Home`, `Board`, `MinutesMatrix`, `Status`) and `src/engine/minutes.ts` (`estimatedMinutes`, `isDirectionFromAnchor`, `isCritical`)
     - `estimatedMinutes` returns `ceil(seconds / 60)`, and `null` for negative, `NaN`, or infinite input
     - No I/O in `src/engine/`
     - _Requirements: 1.4, 6.4, 20.1_
 
-  - [ ]* 2.2 Write property test for estimated minutes
+  - [x] 2.2 Write property test for estimated minutes
     - **Property 3: Estimated minutes is the ceiling of seconds over 60**
     - **Validates: Requirements 6.4, 20.7**
 
-  - [ ] 2.3 Implement constraint evaluation
+  - [x] 2.3 Implement constraint evaluation
     - Create `src/engine/constraints.ts` with `evaluateConstraint` and `evaluateConstraintSet` using integer arithmetic: `careMargin = allowed - estimated`, `effectiveMargin = allowed - (estimated + buffer)`, `pass` iff `effectiveMargin >= 0`
     - A `null` estimate gives `null` margins and `pass = false`
     - _Requirements: 4.8, 9.1, 9.4, 9.6, 9.8_
 
-  - [ ]* 2.4 Write property test for margin arithmetic
+  - [x] 2.4 Write property test for margin arithmetic
     - **Property 1: Margin arithmetic and constraint pass**
     - **Validates: Requirements 9.1, 9.4, 9.6, 9.8, 20.2**
 
-  - [ ] 2.5 Implement type groups, scenarios, and status classification
+  - [x] 2.5 Implement type groups, scenarios, and status classification
     - Create `src/engine/classify.ts` with `evaluateTypeGroups`, `evaluateScenario`, `classifyHome`, and `classifyBoard`
     - Same-type anchors are alternatives. Baseline passes when every type group with an enabled anchor passes. A Failure_Scenario disables exactly one Caregiver or Hospital anchor, and disabling the only anchor of a type fails (Backup_Rule, `reason: "no-backup"`)
     - Return one status per home, `fragileAnchorIds`, and `scenarios`. A Board with no Caregiver or Hospital anchor has no scenarios. Leave `hint` as `null` until task 2.12
     - Scenario set comes from the Board. UI toggles only select which scenario to display
     - _Requirements: 8.3, 8.4, 8.5, 8.6, 8.7, 8.8, 8.10, 8.11, 8.12, 8.13_
 
-  - [ ] 2.12 Implement the Relaxation_Hint and wire it into classification
+  - [x] 2.12 Implement the Relaxation_Hint and wire it into classification
     - Create `src/engine/hint.ts` with `MAX_ALLOWED = 30`, the `Hint` union (`relax`, `critical-fails`, `exceeds-limit`, `no-route`), and `relaxationHint` following the design algorithm (Critical anchors locked, one increase per failing Flexible group, smallest feasible increase with Board-order ties, order Office then Park, current buffer included)
     - Call it from `classifyHome` for Outside_Limits homes only. Avoid a circular import by sharing group helpers from a small module
     - _Requirements: 10.1, 10.2, 10.3, 10.4, 10.6, 10.7, 10.8, 10.10, 10.11_
 
-  - [ ]* 2.6 Write property test for status definitions
+  - [x] 2.6 Write property test for status definitions
     - **Property 5: Status matches the definitions**
     - Use an independent naive oracle written in the test. `arbBoard` must often generate repeated anchor types
     - **Validates: Requirements 8.3, 8.4, 8.5, 8.6, 8.7, 8.10, 8.11, 8.12, 8.13, 20.4, 20.12**
 
-  - [ ]* 2.7 Write property test for fragile anchors
+  - [x] 2.7 Write property test for fragile anchors
     - **Property 6: Fragile anchors are the ones whose disabling fails**
     - **Validates: Requirements 8.8**
 
-  - [ ]* 2.8 Write property test for baseline independence from toggles
+  - [x] 2.8 Write property test for baseline independence from toggles
     - **Property 7: Baseline ignores toggles and a failing Baseline is never rescued**
     - **Validates: Requirements 8.10, 20.5**
 
-  - [ ]* 2.9 Write property test for delay buffer monotonicity
+  - [x] 2.9 Write property test for delay buffer monotonicity
     - **Property 2: Delay buffer monotonicity**
     - **Validates: Requirements 9.7, 20.3**
 
-  - [ ]* 2.10 Write property test for missing routes
+  - [x] 2.10 Write property test for missing routes
     - **Property 4: No route fails the constraint**
     - **Validates: Requirements 4.8, 8.11**
 
-  - [ ]* 2.11 Write property test for engine determinism
+  - [x] 2.11 Write property test for engine determinism
     - **Property 8: Engine determinism**
     - **Validates: Requirements 1.3, 20.1**
 
-  - [ ]* 2.13 Write property test for hint minimality
+  - [x] 2.13 Write property test for hint minimality
     - **Property 9: Relaxation hint minimality**
     - Generate boards with 2 to 3 Flexible anchors of one type
     - **Validates: Requirements 10.3, 10.4, 10.8, 10.9, 20.6, 20.13**
 
-  - [ ]* 2.14 Write property test for hint kinds
+  - [x] 2.14 Write property test for hint kinds
     - **Property 10: Hint kind follows the failing set**
     - **Validates: Requirements 10.1, 10.2, 10.6, 10.7, 10.10, 10.11**
 
-  - [ ]* 2.15 Write engine unit tests
+  - [x] 2.15 Write engine unit tests
     - Backup_Rule examples, a Board with no Caregiver or Hospital (Resilient when Baseline passes), same-type alternative passing while a sibling fails, negative Care_Margin
     - Hint cap example: two Offices where the smaller increase exceeds 30 and the other is feasible returns the feasible one, and neither feasible returns `exceeds-limit`
     - _Requirements: 8.11, 8.12, 8.13, 9.2, 10.4, 10.7_
 
-- [ ] 3. Checkpoint - Ensure engine tests pass
+- [x] 3. Checkpoint - Ensure engine tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 4. Shared validation and wire format

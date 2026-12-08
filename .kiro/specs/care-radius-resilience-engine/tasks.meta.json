@@ -1,5 +1,42 @@
 {
-  "pbtResults": {},
+  "pbtResults": {
+    "2.2 Write property test for estimated minutes": {
+      "status": "passed",
+      "lastRunTimestamp": 1796745690781
+    },
+    "2.4 Write property test for margin arithmetic": {
+      "status": "passed",
+      "lastRunTimestamp": 1796745774855
+    },
+    "2.7 Write property test for fragile anchors": {
+      "status": "passed",
+      "lastRunTimestamp": 1796745849389
+    },
+    "2.6 Write property test for status definitions": {
+      "status": "passed",
+      "lastRunTimestamp": 1796745854246
+    },
+    "2.8 Write property test for baseline independence from toggles": {
+      "status": "passed",
+      "lastRunTimestamp": 1796745868482
+    },
+    "2.10 Write property test for missing routes": {
+      "status": "passed",
+      "lastRunTimestamp": 1796746026672
+    },
+    "2.11 Write property test for engine determinism": {
+      "status": "passed",
+      "lastRunTimestamp": 1796746030719
+    },
+    "2.13 Write property test for hint minimality": {
+      "status": "passed",
+      "lastRunTimestamp": 1796746034279
+    },
+    "2.14 Write property test for hint kinds": {
+      "status": "passed",
+      "lastRunTimestamp": 1796746036045
+    }
+  },
   "executionHistory": {
     "1.1 Scaffold the Next.js project with Amplify Gen 3 configuration": [
       {
@@ -42,6 +79,217 @@
         "executionId": "0cae2449-ce73-45d0-a440-df59cbd4258a",
         "chatSessionId": "sess_c294ec27-eb6a-47a3-af54-0d567f7866d1",
         "timestamp": 1796744430769
+      }
+    ],
+    "1.4 Write repository hygiene tests": [
+      {
+        "executionId": "007f996c-4f3e-4349-8ebb-252f7ddc502f",
+        "chatSessionId": "sess_5589cedb-d628-41d0-b84c-32fbae8062a8",
+        "timestamp": 1796745298695
+      },
+      {
+        "executionId": "007f996c-4f3e-4349-8ebb-252f7ddc502f",
+        "chatSessionId": "sess_5589cedb-d628-41d0-b84c-32fbae8062a8",
+        "timestamp": 1796745392635
+      }
+    ],
+    "2.1 Implement engine types and minute helpers": [
+      {
+        "executionId": "8807c611-fc20-4dc0-b56a-cb54d6640382",
+        "chatSessionId": "sess_b54a8cdd-727b-4983-a3d1-09f97fe84126",
+        "timestamp": 1796745599941
+      },
+      {
+        "executionId": "8807c611-fc20-4dc0-b56a-cb54d6640382",
+        "chatSessionId": "sess_b54a8cdd-727b-4983-a3d1-09f97fe84126",
+        "timestamp": 1796745639250
+      }
+    ],
+    "2.2 Write property test for estimated minutes": [
+      {
+        "executionId": "8807c611-fc20-4dc0-b56a-cb54d6640382",
+        "chatSessionId": "sess_b54a8cdd-727b-4983-a3d1-09f97fe84126",
+        "timestamp": 1796745643842
+      },
+      {
+        "executionId": "8807c611-fc20-4dc0-b56a-cb54d6640382",
+        "chatSessionId": "sess_b54a8cdd-727b-4983-a3d1-09f97fe84126",
+        "timestamp": 1796745699858
+      }
+    ],
+    "2.3 Implement constraint evaluation": [
+      {
+        "executionId": "8807c611-fc20-4dc0-b56a-cb54d6640382",
+        "chatSessionId": "sess_b54a8cdd-727b-4983-a3d1-09f97fe84126",
+        "timestamp": 1796745643988
+      },
+      {
+        "executionId": "8807c611-fc20-4dc0-b56a-cb54d6640382",
+        "chatSessionId": "sess_b54a8cdd-727b-4983-a3d1-09f97fe84126",
+        "timestamp": 1796745699326
+      }
+    ],
+    "2.4 Write property test for margin arithmetic": [
+      {
+        "executionId": "8807c611-fc20-4dc0-b56a-cb54d6640382",
+        "chatSessionId": "sess_b54a8cdd-727b-4983-a3d1-09f97fe84126",
+        "timestamp": 1796745715509
+      },
+      {
+        "executionId": "8807c611-fc20-4dc0-b56a-cb54d6640382",
+        "chatSessionId": "sess_b54a8cdd-727b-4983-a3d1-09f97fe84126",
+        "timestamp": 1796745783599
+      }
+    ],
+    "2.5 Implement type groups, scenarios, and status classification": [
+      {
+        "executionId": "8807c611-fc20-4dc0-b56a-cb54d6640382",
+        "chatSessionId": "sess_b54a8cdd-727b-4983-a3d1-09f97fe84126",
+        "timestamp": 1796745715662
+      },
+      {
+        "executionId": "8807c611-fc20-4dc0-b56a-cb54d6640382",
+        "chatSessionId": "sess_b54a8cdd-727b-4983-a3d1-09f97fe84126",
+        "timestamp": 1796745784012
+      }
+    ],
+    "2.12 Implement the Relaxation_Hint and wire it into classification": [
+      {
+        "executionId": "8807c611-fc20-4dc0-b56a-cb54d6640382",
+        "chatSessionId": "sess_b54a8cdd-727b-4983-a3d1-09f97fe84126",
+        "timestamp": 1796745790731
+      },
+      {
+        "executionId": "8807c611-fc20-4dc0-b56a-cb54d6640382",
+        "chatSessionId": "sess_b54a8cdd-727b-4983-a3d1-09f97fe84126",
+        "timestamp": 1796745880511
+      }
+    ],
+    "2.6 Write property test for status definitions": [
+      {
+        "executionId": "8807c611-fc20-4dc0-b56a-cb54d6640382",
+        "chatSessionId": "sess_b54a8cdd-727b-4983-a3d1-09f97fe84126",
+        "timestamp": 1796745790893
+      },
+      {
+        "executionId": "8807c611-fc20-4dc0-b56a-cb54d6640382",
+        "chatSessionId": "sess_b54a8cdd-727b-4983-a3d1-09f97fe84126",
+        "timestamp": 1796745878045
+      }
+    ],
+    "2.7 Write property test for fragile anchors": [
+      {
+        "executionId": "8807c611-fc20-4dc0-b56a-cb54d6640382",
+        "chatSessionId": "sess_b54a8cdd-727b-4983-a3d1-09f97fe84126",
+        "timestamp": 1796745791025
+      },
+      {
+        "executionId": "8807c611-fc20-4dc0-b56a-cb54d6640382",
+        "chatSessionId": "sess_b54a8cdd-727b-4983-a3d1-09f97fe84126",
+        "timestamp": 1796745878693
+      }
+    ],
+    "2.8 Write property test for baseline independence from toggles": [
+      {
+        "executionId": "8807c611-fc20-4dc0-b56a-cb54d6640382",
+        "chatSessionId": "sess_b54a8cdd-727b-4983-a3d1-09f97fe84126",
+        "timestamp": 1796745791125
+      },
+      {
+        "executionId": "8807c611-fc20-4dc0-b56a-cb54d6640382",
+        "chatSessionId": "sess_b54a8cdd-727b-4983-a3d1-09f97fe84126",
+        "timestamp": 1796745879394
+      }
+    ],
+    "2.9 Write property test for delay buffer monotonicity": [
+      {
+        "executionId": "8807c611-fc20-4dc0-b56a-cb54d6640382",
+        "chatSessionId": "sess_b54a8cdd-727b-4983-a3d1-09f97fe84126",
+        "timestamp": 1796745791239
+      },
+      {
+        "executionId": "8807c611-fc20-4dc0-b56a-cb54d6640382",
+        "chatSessionId": "sess_b54a8cdd-727b-4983-a3d1-09f97fe84126",
+        "timestamp": 1796745879941
+      }
+    ],
+    "2.10 Write property test for missing routes": [
+      {
+        "executionId": "8807c611-fc20-4dc0-b56a-cb54d6640382",
+        "chatSessionId": "sess_b54a8cdd-727b-4983-a3d1-09f97fe84126",
+        "timestamp": 1796745883813
+      },
+      {
+        "executionId": "8807c611-fc20-4dc0-b56a-cb54d6640382",
+        "chatSessionId": "sess_b54a8cdd-727b-4983-a3d1-09f97fe84126",
+        "timestamp": 1796746045524
+      }
+    ],
+    "2.11 Write property test for engine determinism": [
+      {
+        "executionId": "8807c611-fc20-4dc0-b56a-cb54d6640382",
+        "chatSessionId": "sess_b54a8cdd-727b-4983-a3d1-09f97fe84126",
+        "timestamp": 1796745884464
+      },
+      {
+        "executionId": "8807c611-fc20-4dc0-b56a-cb54d6640382",
+        "chatSessionId": "sess_b54a8cdd-727b-4983-a3d1-09f97fe84126",
+        "timestamp": 1796746046258
+      }
+    ],
+    "2.13 Write property test for hint minimality": [
+      {
+        "executionId": "8807c611-fc20-4dc0-b56a-cb54d6640382",
+        "chatSessionId": "sess_b54a8cdd-727b-4983-a3d1-09f97fe84126",
+        "timestamp": 1796745885100
+      },
+      {
+        "executionId": "8807c611-fc20-4dc0-b56a-cb54d6640382",
+        "chatSessionId": "sess_b54a8cdd-727b-4983-a3d1-09f97fe84126",
+        "timestamp": 1796746047100
+      }
+    ],
+    "2.14 Write property test for hint kinds": [
+      {
+        "executionId": "8807c611-fc20-4dc0-b56a-cb54d6640382",
+        "chatSessionId": "sess_b54a8cdd-727b-4983-a3d1-09f97fe84126",
+        "timestamp": 1796745885690
+      },
+      {
+        "executionId": "8807c611-fc20-4dc0-b56a-cb54d6640382",
+        "chatSessionId": "sess_b54a8cdd-727b-4983-a3d1-09f97fe84126",
+        "timestamp": 1796746047900
+      }
+    ],
+    "2.15 Write engine unit tests": [
+      {
+        "executionId": "8807c611-fc20-4dc0-b56a-cb54d6640382",
+        "chatSessionId": "sess_b54a8cdd-727b-4983-a3d1-09f97fe84126",
+        "timestamp": 1796745886328
+      },
+      {
+        "executionId": "8807c611-fc20-4dc0-b56a-cb54d6640382",
+        "chatSessionId": "sess_b54a8cdd-727b-4983-a3d1-09f97fe84126",
+        "timestamp": 1796746048536
+      }
+    ],
+    "2. Pure Resilience_Engine": [
+      {
+        "executionId": "8807c611-fc20-4dc0-b56a-cb54d6640382",
+        "chatSessionId": "sess_b54a8cdd-727b-4983-a3d1-09f97fe84126",
+        "timestamp": 1796746048671
+      }
+    ],
+    "3. Checkpoint - Ensure engine tests pass": [
+      {
+        "executionId": "7177deeb-e4ea-4eb8-8588-c305f10a89c1",
+        "chatSessionId": "sess_ec6955d9-5997-4c9a-8809-b51c22ef0875",
+        "timestamp": 1796746306867
+      },
+      {
+        "executionId": "7177deeb-e4ea-4eb8-8588-c305f10a89c1",
+        "chatSessionId": "sess_ec6955d9-5997-4c9a-8809-b51c22ef0875",
+        "timestamp": 1796746342233
       }
     ]
   }
