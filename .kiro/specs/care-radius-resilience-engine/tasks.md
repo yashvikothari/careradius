@@ -217,54 +217,54 @@ Rules that apply to every task:
     - SDK error maps to a generic upstream error, missing `Duration` becomes `null`, matrix is skipped when a direction has no anchors, and region is `ap-south-1`
     - _Requirements: 4.8, 6.7, 18.3, 20.10_
 
-- [ ] 9. Rate limiter, client identity, and kill switch
-  - [ ] 9.1 Implement configuration and the Kill_Switch
+- [x] 9. Rate limiter, client identity, and kill switch
+  - [x] 9.1 Implement configuration and the Kill_Switch
     - Create `src/server/config.ts` (`RATE_LIMIT_PER_IP_HOUR` default 5, `RATE_LIMIT_GLOBAL_DAY` default 100, `RATE_LIMIT_TABLE`, `TRUSTED_PROXY_HOPS` default 1, invalid values fall back to defaults) and `src/server/kill-switch.ts` (`process.env.LIVE_ROUTING_ENABLED === "true"`, read inside the call, never at module load)
     - Limits are never read from request input
     - _Requirements: 12.8, 13.1, 13.3, 13.4_
 
-  - [ ] 9.2 Implement the pure admission model
+  - [x] 9.2 Implement the pure admission model
     - Create `src/server/rate-limiter.ts` with `RlConfig`, `RlState`, `Decision`, `decide`, `hourWindow`, `dayWindow` (UTC windows), TTL calculation (counter `expiresAt` within 48 hours of window end, idempotency `expiresAt` = created + 300 s), and `resetsAt`
     - A denied request leaves the client counter, global counter, and idempotency record unchanged. A replay within 300 s is admitted without a new count
     - _Requirements: 12.1, 12.2, 12.3, 12.6, 12.9, 14.6_
 
-  - [ ] 9.6 Implement client identity
+  - [x] 9.6 Implement client identity
     - Create `src/server/client-ip.ts` (take the `x-forwarded-for` entry `TRUSTED_PROXY_HOPS` from the right, missing IP maps to the shared `unknown` bucket) and `clientHash` (HMAC-SHA-256 with `IP_HASH_SALT`, 64-char lowercase hex, `node:crypto`)
     - A missing salt makes the live endpoint fail closed. No raw IP is stored or logged
     - _Requirements: 12.5, 17.6_
 
-  - [ ]* 9.3 Write property test for admission limits
+  - [x] 9.3 Write property test for admission limits
     - **Property 16: Admission never exceeds the limits**
     - **Validates: Requirements 12.1, 12.2, 12.3, 12.9, 12.8**
 
-  - [ ]* 9.4 Write property test for idempotent replay
+  - [x] 9.4 Write property test for idempotent replay
     - **Property 17: Idempotent replay does not consume counts**
     - **Validates: Requirements 4.9, 14.6**
 
-  - [ ]* 9.5 Write property test for counter expiry
+  - [x] 9.5 Write property test for counter expiry
     - **Property 19: Counter expiry**
     - **Validates: Requirements 12.6**
 
-  - [ ]* 9.7 Write property test for client hashing
+  - [x] 9.7 Write property test for client hashing
     - **Property 18: Client identity is a salted hash**
     - **Validates: Requirements 12.5**
 
-  - [ ] 9.8 Implement the DynamoDB adapter
+  - [x] 9.8 Implement the DynamoDB adapter
     - In `src/server/admission.ts`, build one `TransactWriteItems` call with three items: `Put` idempotency (`attribute_not_exists(pk) OR expiresAt < :now`), `Update` client counter (`ADD n :1`, condition `attribute_not_exists(n) OR n < :limit`), `Update` global counter (same shape with the cap)
     - Map `CancellationReasons` by index: item 0 failed means replay (admit with no new count), item 1 means client limit, item 2 means global limit. Any other error returns a `RATE_LIMIT_UNAVAILABLE` denial
     - Keys: `C#<clientHash>#<yyyymmddhh>`, `G#<yyyymmdd>`, `I#<clientHash>#<idemKey>`. Use `ap-south-1`
     - _Requirements: 12.1, 12.2, 12.3, 12.5, 12.6, 12.7, 14.6, 17.3_
 
-  - [ ]* 9.9 Write the in-memory DynamoDB fake and adapter tests
+  - [x] 9.9 Write the in-memory DynamoDB fake and adapter tests
     - Fake implements all-or-nothing `TransactWriteItems`, per-item conditions, and cancellation reasons by index
     - A denied request changes none of the client counter, global counter, and idempotency record. Adapter transaction items, conditions, and reason mapping match the pure model. DynamoDB failure denies
     - _Requirements: 12.1, 12.7, 20.10, 20.14_
 
-- [ ] 10. Checkpoint - Ensure server-side core tests pass
+- [~] 10. Checkpoint - Ensure server-side core tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 11. Live check route
-  - [ ] 11.1 Implement the handler and `POST /api/live-check`
+  - [~] 11.1 Implement the handler and `POST /api/live-check`
     - Create `src/server/handler.ts` and `app/api/live-check/route.ts`. Export only `POST`. Other methods return 405 with `Allow: POST`
     - Check order: kill switch (503 `LIVE_ROUTING_DISABLED`, no AWS call), body size (413 above 65536 bytes, measured before parsing), JSON parse and `validateBoardRequest` (400 with rule message), `Idempotency-Key` must be a UUID (400), rate limit (429 `RATE_LIMITED` with `limit` and `resetsAt`, or 503 `RATE_LIMIT_UNAVAILABLE`), then `RoutingService.run` (502 `UPSTREAM_ERROR` on provider failure)
     - Every response, including errors, sets `Cache-Control: no-store`. Provider data is not logged or cached. Accept a logger through a dependency that defaults to a no-op until task 14.1
@@ -276,7 +276,7 @@ Rules that apply to every task:
     - **Validates: Requirements 11.7, 12.7, 13.1, 13.3, 13.4, 17.11**
 
 - [ ] 12. Map, isolines, and overlap
-  - [ ] 12.1 Implement the Spatial_Engine
+  - [~] 12.1 Implement the Spatial_Engine
     - Create `src/spatial/overlap.ts`: union each enabled anchor's polygons, intersect all with Turf (`@turf/turf`), return `null` when empty
     - Loaded only with dynamic `import()`
     - _Requirements: 5.4, 5.5, 5.6_
@@ -286,13 +286,13 @@ Rules that apply to every task:
     - Use generated convex polygons and an area tolerance
     - **Validates: Requirements 5.4, 5.6**
 
-  - [ ] 12.3 Implement `MapView`
+  - [~] 12.3 Implement `MapView`
     - Create `src/client/map/` with MapLibre GL JS, the OpenFreeMap basemap (`NEXT_PUBLIC_BASEMAP_STYLE_URL`, default OpenFreeMap Liberty, host `tiles.openfreemap.org`), click to add, drag to move, and remove for anchors and homes
     - Separate layers for each anchor isoline and the overlap polygon, each with a show or hide control. Basemap loads make no AWS call
     - Add a MapLibre `AttributionControl` with `compact: false` and a custom attribution "OpenFreeMap © OpenMapTiles Data from OpenStreetMap" with links to OpenFreeMap, OpenMapTiles, and OpenStreetMap. Never remove it, hide it with CSS, or collapse it by default at any width from 360 px
     - _Requirements: 3.1, 3.2, 3.7, 3.8, 5.7_
 
-  - [ ] 12.4 Wire map, isolines, and overlap into `BoardApp`
+  - [~] 12.4 Wire map, isolines, and overlap into `BoardApp`
     - Render `MapView` in `BoardApp`. On live data, dynamically import the Spatial_Engine and compute the overlap from isolines in memory. Toggling an anchor recomputes overlap on the client with no API call
     - Show "No overlap" for an empty intersection while still showing every home's status
     - _Requirements: 4.5, 4.6, 5.4, 5.5, 5.6, 5.7_
@@ -307,7 +307,7 @@ Rules that apply to every task:
     - _Requirements: 5.5, 5.6, 5.7_
 
 - [ ] 13. Accessibility
-  - [ ] 13.1 Implement keyboard, ARIA, contrast, and responsive layout
+  - [~] 13.1 Implement keyboard, ARIA, contrast, and responsive layout
     - Every control (failover toggles, slider, "Run Live Route Check") operable by keyboard, with accessible names and exposed state
     - Announce status changes from toggles and the slider in the `aria-live="polite"` `StatusRegion`
     - Status colours meet WCAG 2.2 AA contrast and are paired with text and icon. Layout works from 360 px width. The table view carries the same information as the map
@@ -318,7 +318,7 @@ Rules that apply to every task:
     - _Requirements: 19.1, 19.3, 19.4, 19.6_
 
 - [ ] 14. Privacy and logging
-  - [ ] 14.1 Implement the logger and wire it into the handler
+  - [~] 14.1 Implement the logger and wire it into the handler
     - Create `src/server/log.ts`: one JSON line per request with exactly `ts`, `outcome`, `anchors`, `homes`, `rateLimit` (`admit`, `client`, `global`, `unavailable`, `n/a`), `durationMs`
     - Log errors by `name` and AWS HTTP status only. A `redact` function removes coordinate-like numbers from any logged string. Never log request bodies. Add no analytics that receives coordinates
     - _Requirements: 7.2, 16.1, 16.2, 16.3, 16.4, 16.5_
@@ -329,7 +329,7 @@ Rules that apply to every task:
     - **Validates: Requirements 16.1, 16.2, 16.3**
 
 - [ ] 15. Security headers
-  - [ ] 15.1 Implement headers in `next.config.ts`
+  - [~] 15.1 Implement headers in `next.config.ts`
     - `async headers()` for all routes: `Content-Security-Policy` (per design outline, `connect-src` limited to `'self'`, the backend URL only when the backend is enabled, and the OpenFreeMap host `tiles.openfreemap.org`), `Strict-Transport-Security: max-age=63072000; includeSubDomains`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` with `frame-ancestors 'none'`, `Referrer-Policy: strict-origin-when-cross-origin`
     - Inline only non-sensitive build-time values through `NEXT_PUBLIC_*`
     - _Requirements: 17.7, 17.8, 17.9_
@@ -338,12 +338,12 @@ Rules that apply to every task:
     - `headers()` output contains every required header, and `connect-src` contains only the application origin, the backend URL, and the OpenFreeMap host
     - _Requirements: 17.8, 17.9_
 
-- [ ] 16. Checkpoint - Ensure guest path and live route tests pass
+- [~] 16. Checkpoint - Ensure guest path and live route tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 17. Optional sign-in and PostgreSQL persistence (separate from the guest path)
   - This group is optional for the product. Skipping it does not affect Guest Mode or deployment. Nothing in the guest chunk graph may import it. Its code is loaded only after the user clicks "Sign in"
-  - [ ] 17.1 Implement the board codec
+  - [~] 17.1 Implement the board codec
     - Create `src/persistence/board-codec.ts` with `encodeBoard` (only `version`, `name`, and user-entered anchor and home fields) and `decodeBoard` (validates with the `validateBoardRequest` rules and returns an error on failure)
     - _Requirements: 7.4, 15.9_
 
@@ -351,7 +351,7 @@ Rules that apply to every task:
     - **Property 22: Saved board round trip and field whitelist**
     - **Validates: Requirements 7.4, 15.9, 20.9**
 
-  - [ ] 17.3 Initialize the Gen 3 backend and write the migration
+  - [~] 17.3 Initialize the Gen 3 backend and write the migration
     - Run `aws amplifygen3 local init --type fullstack`. The user starts `aws amplifygen3 local run` in their own terminal (long-running)
     - Create the migration with `aws amplifygen3 local migration create --description "create boards"` and write the SQL for `boards`, `board_anchors`, and `board_homes` per the design: `owner_id text not null default auth.uid()`, check constraints, indexes, RLS enabled, grants to `authenticated` only, and select, insert, update, delete policies using `(select auth.uid())`. Child inserts require a parent board owned by the caller. Cascade deletes
     - Inline only `AMPLIFY_BACKEND_URL` and `AMPLIFY_BACKEND_PUBLISHABLE_KEY` in `next.config.ts` `env`. Never expose a secret key
@@ -362,12 +362,12 @@ Rules that apply to every task:
     - Scan `migrations/*.sql` and fail if a table lacks `enable row level security`, grants, or policies using `(select auth.uid())`, or if `using (true)` or `disable row level security` appears
     - _Requirements: 15.4, 15.5_
 
-  - [ ] 17.5 Implement auth and the board store
+  - [~] 17.5 Implement auth and the board store
     - Create `src/persistence/auth.ts` and `src/persistence/board-store.ts` using `createClient(url, publishableKey)`. List, save, load, and delete named Boards. No session restore at page load
     - Wrap calls with `retryingFetch`. On failure show "Saving is unavailable" and keep every non-persistence feature working. Show "Could not load board" for a tampered saved board and keep the current Board
     - _Requirements: 14.1, 15.2, 15.6, 15.8, 15.9, 15.10_
 
-  - [ ] 17.6 Wire the optional sign-in UI
+  - [~] 17.6 Wire the optional sign-in UI
     - Add an optional "Sign in" action, never shown as a prerequisite, and a saved-boards panel. Load `src/persistence` only through dynamic `import()` after the click. The initial page load makes no Auth or PostgreSQL request
     - _Requirements: 2.2, 2.6, 15.1, 15.2, 15.7, 15.8_
 
@@ -378,7 +378,7 @@ Rules that apply to every task:
 
 - [ ] 18. Amplify deploy to preview
   - Order is role first. Do not run any AWS-changing command in this task without the stated approval. Never deploy with `-e production` without the user's explicit confirmation
-  - [ ] 18.1 Write least-privilege IAM and table definition files
+  - [~] 18.1 Write least-privilege IAM and table definition files
     - Create `infra/trust.template.json` (principal `amplifygen3.amazonaws.com`, conditions `aws:SourceAccount` and `aws:SourceArn = arn:aws:amplifygen3:<region>:<account>:app/careradius/environment/<env>`), `infra/perms.template.json` (baseline log and cache statements, DynamoDB `UpdateItem`, `PutItem`, `GetItem` on the single `careradius-rate-limits` table ARN, `geo-routes:CalculateIsolines`, `geo-routes:CalculateRouteMatrix`, `geo-routes:CalculateRoutes`), and `infra/rate-limit-table.json` (pk `S`, on-demand, TTL attribute `expiresAt`, `ap-south-1`)
     - Placeholders only. No account IDs, keys, or secrets in the repository. Add `amplifygen3:Connect` and `signin:CreateOAuth2Token` only if task 17 is used
     - _Requirements: 17.1, 17.3, 17.4, 17.5_
@@ -387,7 +387,7 @@ Rules that apply to every task:
     - Assert the DynamoDB actions are exactly the three item actions on one table ARN, Location actions are exactly the three listed, no `*` action, no `PowerUserAccess`, and the trust policy has the account and ARN conditions
     - _Requirements: 17.3, 17.4_
 
-  - [ ] 18.3 Implement the deploy preflight script
+  - [~] 18.3 Implement the deploy preflight script
     - Create `scripts/deploy.mjs`: check Node is 22.12 or later, run `aws amplifygen3 app list` to verify credentials, run `npm run build`, then run `aws amplifygen3 deploy`. With no environment given, deploy to `preview`
     - `-e production` requires an explicit confirmation (interactive prompt, plus a `--confirm-production` flag for non-interactive use) and is refused otherwise
     - _Requirements: 18.2, 18.5, 18.6, 18.7_
@@ -396,7 +396,7 @@ Rules that apply to every task:
     - Argument parsing with the command runner mocked: default is `preview`, production is refused without confirmation, build failure stops before deploy, and a failed credential check stops the run
     - _Requirements: 18.5, 18.6, 18.7_
 
-  - [ ] 18.5 Provision role, table, app, and variables (needs user approval first)
+  - [~] 18.5 Provision role, table, app, and variables (needs user approval first)
     - STOP and ask the user to approve `--role-permissions-mode full`, which changes the environment's permissions model. Do not continue without a clear yes
     - After approval and `aws amplifygen3 app list`: create the preview role with `aws iam create-role` and `put-role-policy`, create the table and TTL with `aws dynamodb create-table` and `update-time-to-live`, then `aws amplifygen3 create --name careradius --role-permissions-mode full`, `env edit --role-arn <role> --env preview`, and `integration connect custom --name careradius_rate_limits --arn <table-arn> --integ-env-var RATE_LIMIT_TABLE=careradius-rate-limits -e preview`
     - Reconcile `amplify.jsonc` with the real `create` output, keeping its output
@@ -404,36 +404,36 @@ Rules that apply to every task:
     - Do not delete the CLI-created `PowerUserAccess` roles without separate user approval. Create production roles and variables only when the user confirms production
     - _Requirements: 12.8, 17.1, 17.2, 17.3, 17.4, 17.5, 17.6, 18.1_
 
-  - [ ] 18.6 Deploy to the Preview_Environment
+  - [~] 18.6 Deploy to the Preview_Environment
     - Run `node scripts/deploy.mjs` with no environment, after task 19.3 passes. Confirm the deploy output shows `preview`
     - _Requirements: 18.1, 18.5, 18.6_
 
-  - [ ] 18.7 Deploy to production (only on explicit user confirmation)
+  - [~] 18.7 Deploy to production (only on explicit user confirmation)
     - Ask the user whether to deploy to production after preview checks pass. If the user does not explicitly confirm, skip this task and report it as not done
     - If confirmed, run `node scripts/deploy.mjs -e production --confirm-production`. A destructive migration waits for the same confirmation
     - _Requirements: 18.7_
 
 - [ ] 19. Verification
-  - [ ] 19.1 Write the Playwright smoke test
+  - [~] 19.1 Write the Playwright smoke test
     - Initial load records zero requests to `/api/*`, the backend host, DynamoDB hosts, and Amazon Location hosts, with Sample_Board rendered and no login
     - Run against the local build with the live route mocked. No live AWS call
     - _Requirements: 2.1, 2.2, 18.8_
 
-  - [ ] 19.2 Write the preview verification script
+  - [~] 19.2 Write the preview verification script
     - Create `scripts/verify-preview.mjs` taking the preview URL. Check: security headers present, `GET` on `/api/live-check` returns 405, a bad body returns 400, with `LIVE_ROUTING_ENABLED=true` a valid Board returns 200 with `Cache-Control: no-store` and only `isolines` and `minutes`, with it not `true` the route returns 503 `LIVE_ROUTING_DISABLED`, and exceeding the hourly limit returns 429
     - The script sends a few requests and reports pass or fail per check. It never prints coordinates
     - _Requirements: 13.1, 17.8, 17.11, 18.9, 18.10_
 
-  - [ ] 19.3 Run the full local suite and build
+  - [~] 19.3 Run the full local suite and build
     - Run `npm run test`, lint, and `npm run build`. Fix failures. Confirm no live AWS call occurs in tests
     - _Requirements: 18.5, 20.10_
 
-  - [ ] 19.4 Verify the preview deployment
+  - [~] 19.4 Verify the preview deployment
     - Run `node scripts/verify-preview.mjs <preview-url>`. Run the Playwright smoke test against the preview URL. Confirm the sixth request in an hour returns 429 and the app falls back to Sample_Mode
     - Confirm the client-IP position for `TRUSTED_PROXY_HOPS` against real request headers, and that Amplify access and firewall logs do not contain bodies. Changing `LIVE_ROUTING_ENABLED` needs a new deployment to preview, which is allowed. Report results and any failures to the user
     - _Requirements: 12.4, 12.7, 16.4, 18.8, 18.9, 18.10_
 
-- [ ] 20. Final checkpoint - Ensure all tests pass
+- [~] 20. Final checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 ## Notes

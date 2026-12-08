@@ -54,7 +54,7 @@ describe("Property 11: Direction rule and request shape", () => {
         expect(isolines).toHaveLength(board.anchors.length);
         board.anchors.forEach((a) => {
           const input = isolines.find((c) => {
-            const i = c.input as Record<string, unknown>;
+            const i = c.input as unknown as Record<string, unknown>;
             const p = (i.Origin ?? i.Destination) as number[];
             return p[0] === a.lon && p[1] === a.lat && (i.Thresholds as { Time: number[] }).Time[0] === a.allowedMinutes * 60;
           })?.input as Record<string, unknown> | undefined;
@@ -66,7 +66,7 @@ describe("Property 11: Direction rule and request shape", () => {
           }
         });
         for (const c of isolines) {
-          const i = c.input as Record<string, unknown>;
+          const i = c.input as unknown as Record<string, unknown>;
           expect(i.TravelMode).toBe("Car");
           expect(i.IsolineGeometryFormat).toBe("Simple");
           expect(i.DepartNow).toBeUndefined();

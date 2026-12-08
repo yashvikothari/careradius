@@ -39,6 +39,22 @@
     "8.3 Write property test for response field whitelist": {
       "status": "passed",
       "lastRunTimestamp": 1796750397631
+    },
+    "9.7 Write property test for client hashing": {
+      "status": "passed",
+      "lastRunTimestamp": 1796752031343
+    },
+    "9.3 Write property test for admission limits": {
+      "status": "passed",
+      "lastRunTimestamp": 1796752055678
+    },
+    "9.5 Write property test for counter expiry": {
+      "status": "passed",
+      "lastRunTimestamp": 1796752061921
+    },
+    "9.4 Write property test for idempotent replay": {
+      "status": "passed",
+      "lastRunTimestamp": 1796752178509
     }
   },
   "executionHistory": {
@@ -557,6 +573,327 @@
         "executionId": "648fdc4c-cfaf-46c1-a063-81d13fbf2d45",
         "chatSessionId": "sess_6193b4c0-566a-4a9d-aa7f-caf302baf9d6",
         "timestamp": 1796750417803
+      }
+    ],
+    "9.1 Implement configuration and the Kill_Switch": [
+      {
+        "executionId": "7e1ef075-1da8-4a95-b2a5-f1748b743bdb",
+        "chatSessionId": "sess_bce86793-e82a-44ed-a778-3b114f19167a",
+        "timestamp": 1796751815403
+      },
+      {
+        "executionId": "7e1ef075-1da8-4a95-b2a5-f1748b743bdb",
+        "chatSessionId": "sess_bce86793-e82a-44ed-a778-3b114f19167a",
+        "timestamp": 1796751822148
+      },
+      {
+        "executionId": "7e1ef075-1da8-4a95-b2a5-f1748b743bdb",
+        "chatSessionId": "sess_bce86793-e82a-44ed-a778-3b114f19167a",
+        "timestamp": 1796751867255
+      }
+    ],
+    "9.2 Implement the pure admission model": [
+      {
+        "executionId": "7e1ef075-1da8-4a95-b2a5-f1748b743bdb",
+        "chatSessionId": "sess_bce86793-e82a-44ed-a778-3b114f19167a",
+        "timestamp": 1796751815556
+      },
+      {
+        "executionId": "7e1ef075-1da8-4a95-b2a5-f1748b743bdb",
+        "chatSessionId": "sess_bce86793-e82a-44ed-a778-3b114f19167a",
+        "timestamp": 1796751823202
+      },
+      {
+        "executionId": "7e1ef075-1da8-4a95-b2a5-f1748b743bdb",
+        "chatSessionId": "sess_bce86793-e82a-44ed-a778-3b114f19167a",
+        "timestamp": 1796751868334
+      }
+    ],
+    "9.3 Write property test for admission limits": [
+      {
+        "executionId": "7e1ef075-1da8-4a95-b2a5-f1748b743bdb",
+        "chatSessionId": "sess_bce86793-e82a-44ed-a778-3b114f19167a",
+        "timestamp": 1796751815650
+      },
+      {
+        "executionId": "7e1ef075-1da8-4a95-b2a5-f1748b743bdb",
+        "chatSessionId": "sess_bce86793-e82a-44ed-a778-3b114f19167a",
+        "timestamp": 1796751871539
+      },
+      {
+        "executionId": "7e1ef075-1da8-4a95-b2a5-f1748b743bdb",
+        "chatSessionId": "sess_bce86793-e82a-44ed-a778-3b114f19167a",
+        "timestamp": 1796752189027
+      }
+    ],
+    "9.4 Write property test for idempotent replay": [
+      {
+        "executionId": "7e1ef075-1da8-4a95-b2a5-f1748b743bdb",
+        "chatSessionId": "sess_bce86793-e82a-44ed-a778-3b114f19167a",
+        "timestamp": 1796751815737
+      },
+      {
+        "executionId": "7e1ef075-1da8-4a95-b2a5-f1748b743bdb",
+        "chatSessionId": "sess_bce86793-e82a-44ed-a778-3b114f19167a",
+        "timestamp": 1796751872070
+      },
+      {
+        "executionId": "7e1ef075-1da8-4a95-b2a5-f1748b743bdb",
+        "chatSessionId": "sess_bce86793-e82a-44ed-a778-3b114f19167a",
+        "timestamp": 1796752189446
+      }
+    ],
+    "9.5 Write property test for counter expiry": [
+      {
+        "executionId": "7e1ef075-1da8-4a95-b2a5-f1748b743bdb",
+        "chatSessionId": "sess_bce86793-e82a-44ed-a778-3b114f19167a",
+        "timestamp": 1796751815822
+      },
+      {
+        "executionId": "7e1ef075-1da8-4a95-b2a5-f1748b743bdb",
+        "chatSessionId": "sess_bce86793-e82a-44ed-a778-3b114f19167a",
+        "timestamp": 1796751873084
+      },
+      {
+        "executionId": "7e1ef075-1da8-4a95-b2a5-f1748b743bdb",
+        "chatSessionId": "sess_bce86793-e82a-44ed-a778-3b114f19167a",
+        "timestamp": 1796752190548
+      }
+    ],
+    "9.6 Implement client identity": [
+      {
+        "executionId": "7e1ef075-1da8-4a95-b2a5-f1748b743bdb",
+        "chatSessionId": "sess_bce86793-e82a-44ed-a778-3b114f19167a",
+        "timestamp": 1796751815915
+      },
+      {
+        "executionId": "7e1ef075-1da8-4a95-b2a5-f1748b743bdb",
+        "chatSessionId": "sess_bce86793-e82a-44ed-a778-3b114f19167a",
+        "timestamp": 1796751823372
+      },
+      {
+        "executionId": "7e1ef075-1da8-4a95-b2a5-f1748b743bdb",
+        "chatSessionId": "sess_bce86793-e82a-44ed-a778-3b114f19167a",
+        "timestamp": 1796751868460
+      }
+    ],
+    "9.7 Write property test for client hashing": [
+      {
+        "executionId": "7e1ef075-1da8-4a95-b2a5-f1748b743bdb",
+        "chatSessionId": "sess_bce86793-e82a-44ed-a778-3b114f19167a",
+        "timestamp": 1796751816007
+      },
+      {
+        "executionId": "7e1ef075-1da8-4a95-b2a5-f1748b743bdb",
+        "chatSessionId": "sess_bce86793-e82a-44ed-a778-3b114f19167a",
+        "timestamp": 1796751873383
+      },
+      {
+        "executionId": "7e1ef075-1da8-4a95-b2a5-f1748b743bdb",
+        "chatSessionId": "sess_bce86793-e82a-44ed-a778-3b114f19167a",
+        "timestamp": 1796752190794
+      }
+    ],
+    "9.8 Implement the DynamoDB adapter": [
+      {
+        "executionId": "7e1ef075-1da8-4a95-b2a5-f1748b743bdb",
+        "chatSessionId": "sess_bce86793-e82a-44ed-a778-3b114f19167a",
+        "timestamp": 1796751816110
+      },
+      {
+        "executionId": "7e1ef075-1da8-4a95-b2a5-f1748b743bdb",
+        "chatSessionId": "sess_bce86793-e82a-44ed-a778-3b114f19167a",
+        "timestamp": 1796751873756
+      },
+      {
+        "executionId": "7e1ef075-1da8-4a95-b2a5-f1748b743bdb",
+        "chatSessionId": "sess_bce86793-e82a-44ed-a778-3b114f19167a",
+        "timestamp": 1796752191159
+      }
+    ],
+    "9.9 Write the in-memory DynamoDB fake and adapter tests": [
+      {
+        "executionId": "7e1ef075-1da8-4a95-b2a5-f1748b743bdb",
+        "chatSessionId": "sess_bce86793-e82a-44ed-a778-3b114f19167a",
+        "timestamp": 1796751816232
+      },
+      {
+        "executionId": "7e1ef075-1da8-4a95-b2a5-f1748b743bdb",
+        "chatSessionId": "sess_bce86793-e82a-44ed-a778-3b114f19167a",
+        "timestamp": 1796752193962
+      },
+      {
+        "executionId": "7e1ef075-1da8-4a95-b2a5-f1748b743bdb",
+        "chatSessionId": "sess_bce86793-e82a-44ed-a778-3b114f19167a",
+        "timestamp": 1796752365023
+      }
+    ],
+    "10. Checkpoint - Ensure server-side core tests pass": [
+      {
+        "executionId": "7e1ef075-1da8-4a95-b2a5-f1748b743bdb",
+        "chatSessionId": "sess_bce86793-e82a-44ed-a778-3b114f19167a",
+        "timestamp": 1796751816358
+      }
+    ],
+    "11.1 Implement the handler and `POST /api/live-check`": [
+      {
+        "executionId": "7e1ef075-1da8-4a95-b2a5-f1748b743bdb",
+        "chatSessionId": "sess_bce86793-e82a-44ed-a778-3b114f19167a",
+        "timestamp": 1796751816453
+      }
+    ],
+    "12.1 Implement the Spatial_Engine": [
+      {
+        "executionId": "7e1ef075-1da8-4a95-b2a5-f1748b743bdb",
+        "chatSessionId": "sess_bce86793-e82a-44ed-a778-3b114f19167a",
+        "timestamp": 1796751816538
+      }
+    ],
+    "12.3 Implement `MapView`": [
+      {
+        "executionId": "7e1ef075-1da8-4a95-b2a5-f1748b743bdb",
+        "chatSessionId": "sess_bce86793-e82a-44ed-a778-3b114f19167a",
+        "timestamp": 1796751816635
+      }
+    ],
+    "12.4 Wire map, isolines, and overlap into `BoardApp`": [
+      {
+        "executionId": "7e1ef075-1da8-4a95-b2a5-f1748b743bdb",
+        "chatSessionId": "sess_bce86793-e82a-44ed-a778-3b114f19167a",
+        "timestamp": 1796751816735
+      }
+    ],
+    "13.1 Implement keyboard, ARIA, contrast, and responsive layout": [
+      {
+        "executionId": "7e1ef075-1da8-4a95-b2a5-f1748b743bdb",
+        "chatSessionId": "sess_bce86793-e82a-44ed-a778-3b114f19167a",
+        "timestamp": 1796751816822
+      }
+    ],
+    "14.1 Implement the logger and wire it into the handler": [
+      {
+        "executionId": "7e1ef075-1da8-4a95-b2a5-f1748b743bdb",
+        "chatSessionId": "sess_bce86793-e82a-44ed-a778-3b114f19167a",
+        "timestamp": 1796751816919
+      }
+    ],
+    "15.1 Implement headers in `next.config.ts`": [
+      {
+        "executionId": "7e1ef075-1da8-4a95-b2a5-f1748b743bdb",
+        "chatSessionId": "sess_bce86793-e82a-44ed-a778-3b114f19167a",
+        "timestamp": 1796751817004
+      }
+    ],
+    "16. Checkpoint - Ensure guest path and live route tests pass": [
+      {
+        "executionId": "7e1ef075-1da8-4a95-b2a5-f1748b743bdb",
+        "chatSessionId": "sess_bce86793-e82a-44ed-a778-3b114f19167a",
+        "timestamp": 1796751817091
+      }
+    ],
+    "17.1 Implement the board codec": [
+      {
+        "executionId": "7e1ef075-1da8-4a95-b2a5-f1748b743bdb",
+        "chatSessionId": "sess_bce86793-e82a-44ed-a778-3b114f19167a",
+        "timestamp": 1796751817183
+      }
+    ],
+    "17.3 Initialize the Gen 3 backend and write the migration": [
+      {
+        "executionId": "7e1ef075-1da8-4a95-b2a5-f1748b743bdb",
+        "chatSessionId": "sess_bce86793-e82a-44ed-a778-3b114f19167a",
+        "timestamp": 1796751817268
+      }
+    ],
+    "17.5 Implement auth and the board store": [
+      {
+        "executionId": "7e1ef075-1da8-4a95-b2a5-f1748b743bdb",
+        "chatSessionId": "sess_bce86793-e82a-44ed-a778-3b114f19167a",
+        "timestamp": 1796751817364
+      }
+    ],
+    "17.6 Wire the optional sign-in UI": [
+      {
+        "executionId": "7e1ef075-1da8-4a95-b2a5-f1748b743bdb",
+        "chatSessionId": "sess_bce86793-e82a-44ed-a778-3b114f19167a",
+        "timestamp": 1796751817452
+      }
+    ],
+    "18.1 Write least-privilege IAM and table definition files": [
+      {
+        "executionId": "7e1ef075-1da8-4a95-b2a5-f1748b743bdb",
+        "chatSessionId": "sess_bce86793-e82a-44ed-a778-3b114f19167a",
+        "timestamp": 1796751817548
+      }
+    ],
+    "18.3 Implement the deploy preflight script": [
+      {
+        "executionId": "7e1ef075-1da8-4a95-b2a5-f1748b743bdb",
+        "chatSessionId": "sess_bce86793-e82a-44ed-a778-3b114f19167a",
+        "timestamp": 1796751817633
+      }
+    ],
+    "18.5 Provision role, table, app, and variables (needs user approval first)": [
+      {
+        "executionId": "7e1ef075-1da8-4a95-b2a5-f1748b743bdb",
+        "chatSessionId": "sess_bce86793-e82a-44ed-a778-3b114f19167a",
+        "timestamp": 1796751817720
+      }
+    ],
+    "18.6 Deploy to the Preview_Environment": [
+      {
+        "executionId": "7e1ef075-1da8-4a95-b2a5-f1748b743bdb",
+        "chatSessionId": "sess_bce86793-e82a-44ed-a778-3b114f19167a",
+        "timestamp": 1796751817861
+      }
+    ],
+    "18.7 Deploy to production (only on explicit user confirmation)": [
+      {
+        "executionId": "7e1ef075-1da8-4a95-b2a5-f1748b743bdb",
+        "chatSessionId": "sess_bce86793-e82a-44ed-a778-3b114f19167a",
+        "timestamp": 1796751817967
+      }
+    ],
+    "19.1 Write the Playwright smoke test": [
+      {
+        "executionId": "7e1ef075-1da8-4a95-b2a5-f1748b743bdb",
+        "chatSessionId": "sess_bce86793-e82a-44ed-a778-3b114f19167a",
+        "timestamp": 1796751818062
+      }
+    ],
+    "19.2 Write the preview verification script": [
+      {
+        "executionId": "7e1ef075-1da8-4a95-b2a5-f1748b743bdb",
+        "chatSessionId": "sess_bce86793-e82a-44ed-a778-3b114f19167a",
+        "timestamp": 1796751818161
+      }
+    ],
+    "19.3 Run the full local suite and build": [
+      {
+        "executionId": "7e1ef075-1da8-4a95-b2a5-f1748b743bdb",
+        "chatSessionId": "sess_bce86793-e82a-44ed-a778-3b114f19167a",
+        "timestamp": 1796751818273
+      }
+    ],
+    "19.4 Verify the preview deployment": [
+      {
+        "executionId": "7e1ef075-1da8-4a95-b2a5-f1748b743bdb",
+        "chatSessionId": "sess_bce86793-e82a-44ed-a778-3b114f19167a",
+        "timestamp": 1796751818364
+      }
+    ],
+    "20. Final checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "7e1ef075-1da8-4a95-b2a5-f1748b743bdb",
+        "chatSessionId": "sess_bce86793-e82a-44ed-a778-3b114f19167a",
+        "timestamp": 1796751818513
+      }
+    ],
+    "9. Rate limiter, client identity, and kill switch": [
+      {
+        "executionId": "7e1ef075-1da8-4a95-b2a5-f1748b743bdb",
+        "chatSessionId": "sess_bce86793-e82a-44ed-a778-3b114f19167a",
+        "timestamp": 1796752365208
       }
     ]
   }
