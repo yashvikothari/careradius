@@ -174,24 +174,24 @@ Rules that apply to every task:
     - Read the Next.js build manifest and fail if the page's initial chunks contain `@turf/*`, `@aws-sdk/*`, or `@aws-amplifygen3/*`
     - _Requirements: 2.2, 15.7_
 
-- [ ] 7. Retry handler and live client
-  - [ ] 7.1 Implement the Retry_Handler
+- [x] 7. Retry handler and live client
+  - [x] 7.1 Implement the Retry_Handler
     - Create `src/client/retry.ts` with `MAX_RETRIES = 5`, `backoffSeconds`, `shouldRetry`, and a `retryingFetch` wrapper that sends the same idempotency key on every retry
     - Retry only 502, 504, and 503 that is not `LIVE_ROUTING_DISABLED`. Never retry 400 or 429
     - _Requirements: 13.5, 14.1, 14.2, 14.5, 14.6_
 
-  - [ ]* 7.2 Write property test for retry policy
+  - [x] 7.2 Write property test for retry policy
     - **Property 21: Retry policy**
     - **Validates: Requirements 13.5, 14.1, 14.2, 14.5**
 
-  - [ ] 7.3 Implement the live client and "Run Live Route Check" control
+  - [x] 7.3 Implement the live client and "Run Live Route Check" control
     - Create `src/client/live-client.ts`, loaded with dynamic `import()` on click. One `crypto.randomUUID()` key per click. Validate the Board locally before sending
     - Add `LiveCheckButton` with the privacy notice (coordinates are sent to Amazon Location Service and not stored), a progress indicator, and a disabled state while running
     - Show "Waking up the backend, retry N of 5" while retrying and a "Try again" control after the last failure, keeping Board, toggles, slider, and mode
     - On 200 switch to Live_Mode. On 429 stay in or return to Sample_Mode and show which limit and when it resets. On `LIVE_ROUTING_DISABLED` show "Live routing is paused". On other errors show the message and keep prior state. On `RATE_LIMIT_UNAVAILABLE` fall back to Sample_Mode
     - _Requirements: 4.1, 4.2, 4.5, 4.7, 4.9, 12.4, 12.7, 13.2, 14.3, 14.4, 14.6, 16.7, 19.7_
 
-  - [ ]* 7.4 Write live client tests
+  - [x] 7.4 Write live client tests
     - Mocked `fetch` for 200, 400, 429, 503 disabled, 503 other, 502, and 504 sequences
     - One idempotency key per click and per retry sequence, state kept across retries, and button disabled while in progress
     - _Requirements: 4.7, 4.9, 12.4, 13.2, 14.3, 14.4, 14.6, 19.7_

@@ -49,6 +49,7 @@ export type BoardAction =
   | { type: "requestStarted" }
   | { type: "requestSucceeded"; liveData: LiveData }
   | { type: "requestFailed"; code: string }
+  | { type: "returnToSample" }
   | { type: "resetToSample" };
 
 export function initialState(): BoardState {
@@ -152,6 +153,8 @@ export function boardReducer(state: BoardState, action: BoardAction): BoardState
       return { ...state, mode: "live", liveData: action.liveData, request: { kind: "idle" }, notice: null };
     case "requestFailed":
       return { ...state, request: { kind: "error", code: action.code } };
+    case "returnToSample":
+      return { ...state, mode: "sample", liveData: null, request: { kind: "idle" } };
     case "resetToSample":
       return initialState();
   }
