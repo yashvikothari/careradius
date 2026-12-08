@@ -143,34 +143,34 @@ Rules that apply to every task:
     - The failover toggle list contains four toggles (C1, C2, H1, H2) and none for the Office anchor
     - _Requirements: 2.5, 8.1, 9.2, 9.4, 10.4_
 
-- [ ] 6. Frontend guest mode
-  - [ ] 6.1 Implement the board state reducer
+- [x] 6. Frontend guest mode
+  - [x] 6.1 Implement the board state reducer
     - Create `src/client/state.ts`: Board, `mode` (`sample` or `live`), `buffer` (0 to 10), `disabledIds`, in-memory `liveData`, request status
     - Add, move, remove, and edit actions respect `LIMITS`. Actions beyond a limit leave state unchanged. Editing the Board clears `liveData` and sets "Board changed, run the live check again". Toggles and slider never clear `liveData`
     - Submittable only with at least 1 anchor and 1 home
     - _Requirements: 3.2, 3.3, 3.6, 4.5, 4.6, 11.9_
 
-  - [ ]* 6.2 Write property test for reducer limits
+  - [x] 6.2 Write property test for reducer limits
     - **Property 24: UI reducer respects Board limits**
     - **Validates: Requirements 3.2, 11.9**
 
-  - [ ] 6.3 Build the presentational components
+  - [x] 6.3 Build the presentational components
     - `AnchorList` and `HomeList` (type, label max 40, coordinate entry, allowed minutes, Direction_Rule text, add buttons disabled at limits), `ResultsTable` (status text plus icon, Care_Margin per pair including negatives, hint wording per kind, "No route found", fragile anchor list), `FailoverToggles`, `DelaySlider` (native range 0 to 10, step 1), `SampleBanner`, and `StatusRegion`
     - No personal name or medical field anywhere
     - _Requirements: 2.4, 3.2, 3.3, 3.5, 3.6, 4.8, 8.1, 8.8, 8.9, 9.2, 9.3, 10.5, 10.6, 10.7, 10.10, 19.2_
 
-  - [ ] 6.4 Assemble `BoardApp` and the server page shell
+  - [x] 6.4 Assemble `BoardApp` and the server page shell
     - Create `src/client/BoardApp.tsx` and finish `app/page.tsx` and `app/layout.tsx`. `BoardApp` statically imports only React, MapLibre types, `src/engine`, `src/validation`, `src/sample`, and UI components
     - Render the Sample_Board on load with no login and no network request. Derive results with `classifyBoard` in `useMemo`. Toggles and slider update results with no API call
     - Use the sample matrix only while the Board is the unmodified sample
     - _Requirements: 2.1, 2.2, 2.3, 2.6, 8.2, 9.5, 15.7_
 
-  - [ ]* 6.5 Write component and Sample Mode tests
+  - [x] 6.5 Write component and Sample Mode tests
     - Sample Mode shows the synthetic label, and toggles and slider work with `fetch` replaced by a function that throws
     - Direction_Rule text, status text plus icon, negative margins, and hint wording for each hint kind
     - _Requirements: 2.2, 2.3, 2.4, 3.5, 8.9, 9.2_
 
-  - [ ]* 6.6 Write the guest bundle guardrail test
+  - [x] 6.6 Write the guest bundle guardrail test
     - Read the Next.js build manifest and fail if the page's initial chunks contain `@turf/*`, `@aws-sdk/*`, or `@aws-amplifygen3/*`
     - _Requirements: 2.2, 15.7_
 

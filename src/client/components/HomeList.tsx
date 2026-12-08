@@ -1,0 +1,72 @@
+"use client";
+
+import type { Dispatch } from "react";
+import type { Home } from "../../engine/types";
+import { LIMITS } from "../../validation/limits";
+import type { BoardAction } from "../state";
+import { NumberField } from "./CoordinateField";
+import { homeName } from "./labels";
+
+interface Props {
+  homes: Home[];
+  dispatch: Dispatch<BoardAction>;
+}
+
+export function HomeList({ homes, dispatch }: Props) {
+  const atMax = homes.length >= LIMITS.maxHomes;
+  const atMin = homes.length <= LIMITS.minHomes;
+  return (
+    <section aria-labelledby="homes-heading">
+      <h2 id="homes-heading">Homes</h2>
+      <ul>
+        {homes.map((h) => {
+          const name = homeName(homes, h.id);
+          return (
+            <li key={h.id}>
+              <label>
+                Label
+                <input
+                  type="text"
+                  value={h.label ?? ""}
+                  maxLength={LIMITS.maxLabel}
+                  aria-label={`Label of ${name}`}
+                  onChange={(e) => dispatch({ type: "editHome", id: h.id, patch: { label: e.target.value } })}
+                />
+              </label>
+              <NumberField
+                label="Longitude"
+                value={h.lon}
+                min={-180}
+                max={180}
+                onCommit={(lon) => dispatch({ type: "editHome", id: h.id, patch: { lon } })}
+              />
+              <NumberField
+                label="Latitude"
+                value={h.lat}
+                min={-90}
+                max={90}
+                onCommit={(lat) => dispatch({ type: "editHome", id: h.id, patch: { lat } })}
+              />
+              <button
+                type="button"
+                disabled={atMin}
+                aria-label={`Remove ${name}`}
+                onClick={() => dispatch({ type: "removeHome", id: h.id })}
+              >
+                Remove
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      <button
+        type="button"
+        disabled={atMax}
+        onClick={() => dispatch({ type: "addHome", home: { lon: 72.58, lat: 23.03 } })}
+      >
+        Add home
+      </button>
+      {atMax && <p>Limit reached: at most {LIMITS.maxHomes} homes.</p>}
+    </section>
+  );
+}

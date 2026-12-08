@@ -1,3 +1,5 @@
+import { BoardApp } from "../src/client/BoardApp";
+
 export default function Page() {
-  return <main>Care Radius</main>;
+  return <BoardApp />;
 }

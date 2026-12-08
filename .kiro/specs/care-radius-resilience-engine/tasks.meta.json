@@ -365,6 +365,85 @@
         "chatSessionId": "sess_7160b7b8-5198-4287-92bc-3450e2f9fd86",
         "timestamp": 1796747457631
       }
+    ],
+    "6.1 Implement the board state reducer": [
+      {
+        "executionId": "2cef7370-5720-45c6-8601-c1e111725b4e",
+        "chatSessionId": "sess_d0f8f69d-6b11-4a64-b7ee-4f6ebe2b98c8",
+        "timestamp": 1796748215697
+      },
+      {
+        "executionId": "2cef7370-5720-45c6-8601-c1e111725b4e",
+        "chatSessionId": "sess_d0f8f69d-6b11-4a64-b7ee-4f6ebe2b98c8",
+        "timestamp": 1796748327427
+      }
+    ],
+    "6.2 Write property test for reducer limits": [
+      {
+        "executionId": "2cef7370-5720-45c6-8601-c1e111725b4e",
+        "chatSessionId": "sess_d0f8f69d-6b11-4a64-b7ee-4f6ebe2b98c8",
+        "timestamp": 1796748328218
+      },
+      {
+        "executionId": "2cef7370-5720-45c6-8601-c1e111725b4e",
+        "chatSessionId": "sess_d0f8f69d-6b11-4a64-b7ee-4f6ebe2b98c8",
+        "timestamp": 1796748402299
+      }
+    ],
+    "6.3 Build the presentational components": [
+      {
+        "executionId": "2cef7370-5720-45c6-8601-c1e111725b4e",
+        "chatSessionId": "sess_d0f8f69d-6b11-4a64-b7ee-4f6ebe2b98c8",
+        "timestamp": 1796748328367
+      },
+      {
+        "executionId": "2cef7370-5720-45c6-8601-c1e111725b4e",
+        "chatSessionId": "sess_d0f8f69d-6b11-4a64-b7ee-4f6ebe2b98c8",
+        "timestamp": 1796748401985
+      }
+    ],
+    "6.4 Assemble `BoardApp` and the server page shell": [
+      {
+        "executionId": "2cef7370-5720-45c6-8601-c1e111725b4e",
+        "chatSessionId": "sess_d0f8f69d-6b11-4a64-b7ee-4f6ebe2b98c8",
+        "timestamp": 1796748405092
+      },
+      {
+        "executionId": "2cef7370-5720-45c6-8601-c1e111725b4e",
+        "chatSessionId": "sess_d0f8f69d-6b11-4a64-b7ee-4f6ebe2b98c8",
+        "timestamp": 1796748473807
+      }
+    ],
+    "6.5 Write component and Sample Mode tests": [
+      {
+        "executionId": "2cef7370-5720-45c6-8601-c1e111725b4e",
+        "chatSessionId": "sess_d0f8f69d-6b11-4a64-b7ee-4f6ebe2b98c8",
+        "timestamp": 1796748477133
+      },
+      {
+        "executionId": "2cef7370-5720-45c6-8601-c1e111725b4e",
+        "chatSessionId": "sess_d0f8f69d-6b11-4a64-b7ee-4f6ebe2b98c8",
+        "timestamp": 1796748617895
+      }
+    ],
+    "6.6 Write the guest bundle guardrail test": [
+      {
+        "executionId": "2cef7370-5720-45c6-8601-c1e111725b4e",
+        "chatSessionId": "sess_d0f8f69d-6b11-4a64-b7ee-4f6ebe2b98c8",
+        "timestamp": 1796748477533
+      },
+      {
+        "executionId": "2cef7370-5720-45c6-8601-c1e111725b4e",
+        "chatSessionId": "sess_d0f8f69d-6b11-4a64-b7ee-4f6ebe2b98c8",
+        "timestamp": 1796748618258
+      }
+    ],
+    "6. Frontend guest mode": [
+      {
+        "executionId": "2cef7370-5720-45c6-8601-c1e111725b4e",
+        "chatSessionId": "sess_d0f8f69d-6b11-4a64-b7ee-4f6ebe2b98c8",
+        "timestamp": 1796748618348
+      }
     ]
   }
 }
