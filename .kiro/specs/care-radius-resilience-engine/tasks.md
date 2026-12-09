@@ -378,21 +378,21 @@ Rules that apply to every task:
 
 - [ ] 18. Amplify deploy to preview
   - Order is role first. Do not run any AWS-changing command in this task without the stated approval. Never deploy with `-e production` without the user's explicit confirmation
-  - [ ] 18.1 Write least-privilege IAM and table definition files
+  - [x] 18.1 Write least-privilege IAM and table definition files
     - Create `infra/trust.template.json` (principal `amplifygen3.amazonaws.com`, conditions `aws:SourceAccount` and `aws:SourceArn = arn:aws:amplifygen3:<region>:<account>:app/careradius/environment/<env>`), `infra/perms.template.json` (baseline log and cache statements, DynamoDB `UpdateItem`, `PutItem`, `GetItem` on the single `careradius-rate-limits` table ARN, `geo-routes:CalculateIsolines`, `geo-routes:CalculateRouteMatrix`, `geo-routes:CalculateRoutes`), and `infra/rate-limit-table.json` (pk `S`, on-demand, TTL attribute `expiresAt`, `ap-south-1`)
     - Placeholders only. No account IDs, keys, or secrets in the repository. Add `amplifygen3:Connect` and `signin:CreateOAuth2Token` only if task 17 is used
     - _Requirements: 17.1, 17.3, 17.4, 17.5_
 
-  - [ ]* 18.2 Write least-privilege policy tests
+  - [x]* 18.2 Write least-privilege policy tests
     - Assert the DynamoDB actions are exactly the three item actions on one table ARN, Location actions are exactly the three listed, no `*` action, no `PowerUserAccess`, and the trust policy has the account and ARN conditions
     - _Requirements: 17.3, 17.4_
 
-  - [ ] 18.3 Implement the deploy preflight script
+  - [x] 18.3 Implement the deploy preflight script
     - Create `scripts/deploy.mjs`: check Node is 22.12 or later, run `aws amplifygen3 app list` to verify credentials, run `npm run build`, then run `aws amplifygen3 deploy`. With no environment given, deploy to `preview`
     - `-e production` requires an explicit confirmation (interactive prompt, plus a `--confirm-production` flag for non-interactive use) and is refused otherwise
     - _Requirements: 18.2, 18.5, 18.6, 18.7_
 
-  - [ ]* 18.4 Write deploy script tests
+  - [x]* 18.4 Write deploy script tests
     - Argument parsing with the command runner mocked: default is `preview`, production is refused without confirmation, build failure stops before deploy, and a failed credential check stops the run
     - _Requirements: 18.5, 18.6, 18.7_
 
@@ -414,17 +414,17 @@ Rules that apply to every task:
     - _Requirements: 18.7_
 
 - [ ] 19. Verification
-  - [ ] 19.1 Write the Playwright smoke test
+  - [x] 19.1 Write the Playwright smoke test
     - Initial load records zero requests to `/api/*`, the backend host, DynamoDB hosts, and Amazon Location hosts, with Sample_Board rendered and no login
     - Run against the local build with the live route mocked. No live AWS call
     - _Requirements: 2.1, 2.2, 18.8_
 
-  - [ ] 19.2 Write the preview verification script
+  - [x] 19.2 Write the preview verification script
     - Create `scripts/verify-preview.mjs` taking the preview URL. Check: security headers present, `GET` on `/api/live-check` returns 405, a bad body returns 400, with `LIVE_ROUTING_ENABLED=true` a valid Board returns 200 with `Cache-Control: no-store` and only `isolines` and `minutes`, with it not `true` the route returns 503 `LIVE_ROUTING_DISABLED`, and exceeding the hourly limit returns 429
     - The script sends a few requests and reports pass or fail per check. It never prints coordinates
     - _Requirements: 13.1, 17.8, 17.11, 18.9, 18.10_
 
-  - [ ] 19.3 Run the full local suite and build
+  - [x] 19.3 Run the full local suite and build
     - Run `npm run test`, lint, and `npm run build`. Fix failures. Confirm no live AWS call occurs in tests
     - _Requirements: 18.5, 20.10_
 

@@ -1,0 +1,98 @@
+import { expect, test, type Page } from "@playwright/test";
+
+// Smoke test (Requirements 2.1, 2.2, 18.8).
+// Runs against the `next dev` webServer from playwright.config.ts (port 3100), or against a
+// `next start` build when E2E_BASE_URL is set. Both work; dev is the default to keep the run npm-free.
+
+const AWS_HOST = /(^|\.)amazonaws\.com$|(^|\.)on\.aws$/;
+
+function forbiddenHosts(): string[] {
+  const hosts = ["amplifygen3"];
+  for (const v of [process.env.AMPLIFY_BACKEND_URL, process.env.NEXT_PUBLIC_BACKEND_URL]) {
+    if (!v) continue;
+    try {
+      hosts.push(new URL(v).host);
+    } catch {
+      /* ignore malformed value */
+    }
+  }
+  return hosts;
+}
+
+function isForbidden(rawUrl: string): boolean {
+  const u = new URL(rawUrl);
+  if (u.pathname.startsWith("/api/")) return true;
+  if (AWS_HOST.test(u.hostname)) return true;
+  if (/^dynamodb\..*amazonaws\.com$/.test(u.hostname)) return true;
+  if (/^geo[.-]/.test(u.hostname) || /location\..*amazonaws\.com$/.test(u.hostname)) return true;
+  return forbiddenHosts().some((h) => u.host === h || u.host.includes(h));
+}
+
+const square = (lon: number, lat: number, size = 0.2): number[][][][] => [
+  [
+    [
+      [lon, lat],
+      [lon + size, lat],
+      [lon + size, lat + size],
+      [lon, lat + size],
+      [lon, lat],
+    ],
+  ],
+];
+
+const liveBody = {
+  isolines: [0, 1, 2, 3, 4].map((anchorIndex) => ({ anchorIndex, polygons: square(72.5, 23.0) })),
+  minutes: [
+    [14, 17, 11, 8, 15],
+    [26, 12, 13, 22, 14],
+    [12, 24, 10, 17, 26],
+  ],
+};
+
+async function expectSampleBoard(page: Page) {
+  await expect(page.getByText(/Synthetic sample data/)).toBeVisible();
+  await expect(page.getByTestId("mode-pill")).toHaveText("Sample Mode (0 AWS calls)");
+  const table = page.getByRole("table");
+  for (const name of ["Prahlad Nagar", "Bopal", "Chandkheda"]) {
+    await expect(table.getByRole("row", { name: new RegExp(`^${name}`) })).toBeVisible();
+  }
+}
+
+test("initial load makes no API, backend, DynamoDB or Amazon Location requests", async ({ page }) => {
+  const urls: string[] = [];
+  page.on("request", (r) => urls.push(r.url()));
+  await page.goto("/");
+  await expectSampleBoard(page);
+  await page.waitForLoadState("networkidle");
+
+  expect(urls.filter(isForbidden)).toEqual([]);
+  await expect(page.locator('input[type="password"], input[type="email"]')).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Sign in to save boards" })).toBeVisible();
+});
+
+test("live check with a mocked route renders live results and makes zero AWS calls", async ({ page, context }) => {
+  const awsAttempts: string[] = [];
+  await context.route(/^https?:\/\/[^/]*amazonaws\.com\//, (route) => {
+    awsAttempts.push(route.request().url());
+    return route.abort();
+  });
+  let liveCalls = 0;
+  await page.route("**/api/live-check", (route) => {
+    liveCalls += 1;
+    return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(liveBody) });
+  });
+
+  await page.goto("/");
+  await expectSampleBoard(page);
+  await page.getByRole("button", { name: "Run Live Route Check" }).click();
+
+  await expect(page.getByTestId("mode-pill")).toHaveText("Live Mode (Amazon Location Geo-Routes)");
+  const table = page.getByRole("table");
+  for (const name of ["Prahlad Nagar", "Bopal", "Chandkheda"]) {
+    await expect(table.getByRole("row", { name: new RegExp(`^${name}`) })).toContainText(
+      /Resilient|Fragile|Outside limits/,
+    );
+  }
+  expect(liveCalls).toBe(1);
+  expect(awsAttempts).toEqual([]);
+});

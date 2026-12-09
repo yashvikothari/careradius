@@ -1,0 +1,21 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "AmplifyGen3AssumeRole",
+      "Effect": "Allow",
+      "Principal": {
+        "Service": "amplifygen3.amazonaws.com"
+      },
+      "Action": "sts:AssumeRole",
+      "Condition": {
+        "StringEquals": {
+          "aws:SourceAccount": "<account>"
+        },
+        "ArnLike": {
+          "aws:SourceArn": "arn:aws:amplifygen3:<region>:<account>:app/careradius/environment/<env>"
+        }
+      }
+    }
+  ]
+}

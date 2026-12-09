@@ -1,0 +1,58 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "HostingLogGroupCreate",
+      "Effect": "Allow",
+      "Action": ["logs:CreateLogGroup"],
+      "Resource": "arn:aws:logs:<region>:<account>:log-group:/aws/amplifygen3/careradius/*"
+    },
+    {
+      "Sid": "HostingLogStreamPush",
+      "Effect": "Allow",
+      "Action": ["logs:CreateLogStream", "logs:PutLogEvents"],
+      "Resource": "arn:aws:logs:<region>:<account>:log-group:/aws/amplifygen3/careradius/*:log-stream:*"
+    },
+    {
+      "Sid": "HostingCacheRevalidation",
+      "Effect": "Allow",
+      "Action": [
+        "amplifygen3:StartCacheRevalidation",
+        "amplifygen3:ResetCache"
+      ],
+      "Resource": "arn:aws:amplifygen3:<region>:<account>:app/careradius/environment/<env>/deployment/*"
+    },
+    {
+      "Sid": "BackendConnect",
+      "Effect": "Allow",
+      "Action": ["amplifygen3:Connect"],
+      "Resource": "arn:aws:amplifygen3:<region>:<account>:app/careradius/environment/<env>"
+    },
+    {
+      "Sid": "BackendSignInToken",
+      "Effect": "Allow",
+      "Action": ["signin:CreateOAuth2Token"],
+      "Resource": "*"
+    },
+    {
+      "Sid": "RateLimitTableOnly",
+      "Effect": "Allow",
+      "Action": [
+        "dynamodb:UpdateItem",
+        "dynamodb:PutItem",
+        "dynamodb:GetItem"
+      ],
+      "Resource": "arn:aws:dynamodb:ap-south-1:<account>:table/careradius-rate-limits"
+    },
+    {
+      "Sid": "LocationRoutes",
+      "Effect": "Allow",
+      "Action": [
+        "geo-routes:CalculateIsolines",
+        "geo-routes:CalculateRouteMatrix",
+        "geo-routes:CalculateRoutes"
+      ],
+      "Resource": "*"
+    }
+  ]
+}

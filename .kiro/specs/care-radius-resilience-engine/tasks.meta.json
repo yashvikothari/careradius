@@ -973,6 +973,16 @@
         "executionId": "96291e91-58c6-48ad-8af4-e127559b5aae",
         "chatSessionId": "sess_93f8b2c5-e33a-4d00-b1ad-62a59bcbfdd0",
         "timestamp": 1796813301520
+      },
+      {
+        "executionId": "28c9f7b5-072b-45cc-8635-551e716096ac",
+        "chatSessionId": "sess_93f8b2c5-e33a-4d00-b1ad-62a59bcbfdd0",
+        "timestamp": 1796819991920
+      },
+      {
+        "executionId": "28c9f7b5-072b-45cc-8635-551e716096ac",
+        "chatSessionId": "sess_93f8b2c5-e33a-4d00-b1ad-62a59bcbfdd0",
+        "timestamp": 1796820295220
       }
     ],
     "18.3 Implement the deploy preflight script": [
@@ -990,6 +1000,16 @@
         "executionId": "96291e91-58c6-48ad-8af4-e127559b5aae",
         "chatSessionId": "sess_93f8b2c5-e33a-4d00-b1ad-62a59bcbfdd0",
         "timestamp": 1796813302946
+      },
+      {
+        "executionId": "28c9f7b5-072b-45cc-8635-551e716096ac",
+        "chatSessionId": "sess_93f8b2c5-e33a-4d00-b1ad-62a59bcbfdd0",
+        "timestamp": 1796820651845
+      },
+      {
+        "executionId": "28c9f7b5-072b-45cc-8635-551e716096ac",
+        "chatSessionId": "sess_93f8b2c5-e33a-4d00-b1ad-62a59bcbfdd0",
+        "timestamp": 1796820701803
       }
     ],
     "18.5 Provision role, table, app, and variables (needs user approval first)": [
@@ -1058,6 +1078,16 @@
         "executionId": "96291e91-58c6-48ad-8af4-e127559b5aae",
         "chatSessionId": "sess_93f8b2c5-e33a-4d00-b1ad-62a59bcbfdd0",
         "timestamp": 1796813304644
+      },
+      {
+        "executionId": "28c9f7b5-072b-45cc-8635-551e716096ac",
+        "chatSessionId": "sess_93f8b2c5-e33a-4d00-b1ad-62a59bcbfdd0",
+        "timestamp": 1796820749808
+      },
+      {
+        "executionId": "28c9f7b5-072b-45cc-8635-551e716096ac",
+        "chatSessionId": "sess_93f8b2c5-e33a-4d00-b1ad-62a59bcbfdd0",
+        "timestamp": 1796821225355
       }
     ],
     "19.2 Write the preview verification script": [
@@ -1075,6 +1105,16 @@
         "executionId": "96291e91-58c6-48ad-8af4-e127559b5aae",
         "chatSessionId": "sess_93f8b2c5-e33a-4d00-b1ad-62a59bcbfdd0",
         "timestamp": 1796813304941
+      },
+      {
+        "executionId": "28c9f7b5-072b-45cc-8635-551e716096ac",
+        "chatSessionId": "sess_93f8b2c5-e33a-4d00-b1ad-62a59bcbfdd0",
+        "timestamp": 1796821225636
+      },
+      {
+        "executionId": "28c9f7b5-072b-45cc-8635-551e716096ac",
+        "chatSessionId": "sess_93f8b2c5-e33a-4d00-b1ad-62a59bcbfdd0",
+        "timestamp": 1796821336952
       }
     ],
     "19.3 Run the full local suite and build": [
@@ -1092,6 +1132,16 @@
         "executionId": "96291e91-58c6-48ad-8af4-e127559b5aae",
         "chatSessionId": "sess_93f8b2c5-e33a-4d00-b1ad-62a59bcbfdd0",
         "timestamp": 1796813306437
+      },
+      {
+        "executionId": "28c9f7b5-072b-45cc-8635-551e716096ac",
+        "chatSessionId": "sess_93f8b2c5-e33a-4d00-b1ad-62a59bcbfdd0",
+        "timestamp": 1796821337294
+      },
+      {
+        "executionId": "28c9f7b5-072b-45cc-8635-551e716096ac",
+        "chatSessionId": "sess_93f8b2c5-e33a-4d00-b1ad-62a59bcbfdd0",
+        "timestamp": 1796821463099
       }
     ],
     "19.4 Verify the preview deployment": [
@@ -1310,6 +1360,30 @@
         "executionId": "1f3022da-4a0f-44f3-9fc1-538cf4fe8c94",
         "chatSessionId": "sess_93f8b2c5-e33a-4d00-b1ad-62a59bcbfdd0",
         "timestamp": 1796815815690
+      }
+    ],
+    "18.2 Write least-privilege policy tests": [
+      {
+        "executionId": "28c9f7b5-072b-45cc-8635-551e716096ac",
+        "chatSessionId": "sess_93f8b2c5-e33a-4d00-b1ad-62a59bcbfdd0",
+        "timestamp": 1796820295589
+      },
+      {
+        "executionId": "28c9f7b5-072b-45cc-8635-551e716096ac",
+        "chatSessionId": "sess_93f8b2c5-e33a-4d00-b1ad-62a59bcbfdd0",
+        "timestamp": 1796820651561
+      }
+    ],
+    "18.4 Write deploy script tests": [
+      {
+        "executionId": "28c9f7b5-072b-45cc-8635-551e716096ac",
+        "chatSessionId": "sess_93f8b2c5-e33a-4d00-b1ad-62a59bcbfdd0",
+        "timestamp": 1796820702140
+      },
+      {
+        "executionId": "28c9f7b5-072b-45cc-8635-551e716096ac",
+        "chatSessionId": "sess_93f8b2c5-e33a-4d00-b1ad-62a59bcbfdd0",
+        "timestamp": 1796820749431
       }
     ]
   }

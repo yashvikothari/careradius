@@ -1,0 +1,7 @@
+{
+  "TableName": "careradius-rate-limits",
+  "TimeToLiveSpecification": {
+    "Enabled": true,
+    "AttributeName": "expiresAt"
+  }
+}
