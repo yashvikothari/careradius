@@ -4,6 +4,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import { useEffect, useRef, useState } from "react";
 import type { Map as MlMap, Marker as MlMarker } from "maplibre-gl";
 import type { Anchor, Home } from "../../engine/types";
+import { REACH_ZONE_PREFIX } from "../components/copy";
 import {
   OVERLAP_LAYER_ID,
   anchorLayerIds,
@@ -30,6 +31,8 @@ export interface MapViewProps {
   onMoveHome?: (id: string, lon: number, lat: number) => void;
   onRemoveAnchor?: (id: string) => void;
   onRemoveHome?: (id: string) => void;
+  /** Increment to refit the map to every pin (for example after a place is added from search). */
+  fitRequest?: number;
   /** Overrides the style URL (tests). Defaults to NEXT_PUBLIC_BASEMAP_STYLE_URL or OpenFreeMap Liberty. */
   styleUrl?: string;
 }
@@ -46,7 +49,11 @@ export const FIT_MAX_ZOOM = 13;
 
 /** [[west, south], [east, north]] around every pin, or null when the board is empty. */
 export function boardBounds(anchors: Anchor[], homes: Home[]): [[number, number], [number, number]] | null {
-  const pts = [...anchors, ...homes];
+  return boundsOf([...anchors, ...homes]);
+}
+
+/** [[west, south], [east, north]] around the pins, or null for an empty list. */
+export function boundsOf(pts: { lon: number; lat: number }[]): [[number, number], [number, number]] | null {
   if (pts.length === 0) return null;
   let w = Infinity;
   let s = Infinity;
@@ -62,6 +69,23 @@ export function boardBounds(anchors: Anchor[], homes: Home[]): [[number, number]
     [w, s],
     [e, n],
   ];
+}
+
+/** Fits the map to every pin. Skips silently when the map lacks fitBounds or it throws. */
+export function fitToPins(
+  map: { fitBounds?: unknown } | null | undefined,
+  pins: { lon: number; lat: number }[],
+): boolean {
+  if (!map || typeof map.fitBounds !== "function") return false;
+  const bounds = boundsOf(pins);
+  if (!bounds) return false;
+  try {
+    (map as MlMap).fitBounds(bounds, { padding: 48, maxZoom: FIT_MAX_ZOOM, duration: 0 });
+    return true;
+  } catch {
+    // A zero-size container (tests, hidden tab) can make fitBounds fail. The current view stays.
+    return false;
+  }
 }
 
 function markerElement(kind: "anchor" | "home", label: string, onSelect: () => void, onRemove: () => void) {
@@ -157,17 +181,21 @@ export function MapView(props: MapViewProps) {
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !ready || fittedRef.current) return;
-    const bounds = boardBounds(props.anchors, props.homes);
-    if (!bounds) return;
+    if (props.anchors.length + props.homes.length === 0) return;
     fittedRef.current = true;
-    if (typeof map.fitBounds === "function") {
-      try {
-        map.fitBounds(bounds, { padding: 48, maxZoom: FIT_MAX_ZOOM, duration: 0 });
-      } catch {
-        // A zero-size container (tests, hidden tab) can make fitBounds fail. The default view stays.
-      }
-    }
+    fitToPins(map, [...props.anchors, ...props.homes]);
   }, [ready, props.anchors, props.homes]);
+
+  // Refit when a place is added from search (fitRequest increments).
+  const fitRequest = props.fitRequest ?? 0;
+  const lastFitRequestRef = useRef(0);
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !ready || fitRequest === lastFitRequestRef.current) return;
+    lastFitRequestRef.current = fitRequest;
+    const p = propsRef.current;
+    fitToPins(map, [...p.anchors, ...p.homes]);
+  }, [ready, fitRequest]);
 
   // Sync markers (anchors and homes).
   useEffect(() => {
@@ -184,7 +212,7 @@ export function MapView(props: MapViewProps) {
           kind: "anchor",
           lon: a.lon,
           lat: a.lat,
-          label: `Anchor ${i + 1}, ${a.label ?? a.type}`,
+          label: `Helper ${i + 1}, ${a.label ?? a.type}`,
         }),
       );
       props.homes.forEach((h, i) =>
@@ -264,7 +292,7 @@ export function MapView(props: MapViewProps) {
   const layerControls: { id: string; label: string }[] = [];
   props.anchors.forEach((a, i) => {
     if (props.isolines?.[a.id]?.length) {
-      layerControls.push({ id: anchorLayerIds(a.id).source, label: `Isoline: ${a.label ?? a.type} ${i + 1}` });
+      layerControls.push({ id: anchorLayerIds(a.id).source, label: `${REACH_ZONE_PREFIX} ${a.label ?? a.type} ${i + 1}` });
     }
   });
   if (props.overlap) layerControls.push({ id: OVERLAP_LAYER_ID, label: "Overlap" });
@@ -276,7 +304,7 @@ export function MapView(props: MapViewProps) {
           Click map to add:{" "}
           <select value={addMode} onChange={(e) => setAddMode(e.target.value as AddMode)}>
             <option value="anchor" disabled={props.canAddAnchor === false}>
-              Anchor
+              Helper
             </option>
             <option value="home" disabled={props.canAddHome === false}>
               Home
@@ -298,7 +326,7 @@ export function MapView(props: MapViewProps) {
       </div>
       <ul className="map-view__legend" aria-label="Map legend">
         <li>
-          <span className="map-view__swatch map-view__swatch--anchor" aria-hidden="true" /> A: Anchor
+          <span className="map-view__swatch map-view__swatch--anchor" aria-hidden="true" /> A: Helper
         </li>
         <li>
           <span className="map-view__swatch map-view__swatch--home" aria-hidden="true" /> H: Home

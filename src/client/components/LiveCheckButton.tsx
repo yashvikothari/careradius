@@ -5,6 +5,7 @@ import type { Board } from "../../engine/types";
 import { MAX_RETRIES } from "../retry";
 import type { BoardAction } from "../state";
 import type { LiveOutcome, RunOptions } from "../live-client";
+import { LIVE_CHECK_HEADING, LIVE_CHECK_LABEL } from "./copy";
 
 interface Props {
   board: Board;
@@ -83,7 +84,7 @@ export function LiveCheckButton({ board, running, submittable, dispatch, onMessa
     setFailure(null);
     setRetry(null);
     dispatch({ type: "requestStarted" });
-    onMessage("Running live route check.");
+    onMessage("Checking real drive times.");
     try {
       const { runLiveCheck } = await import("../live-client");
       const outcome = await runLiveCheck(sent, {
@@ -106,7 +107,7 @@ export function LiveCheckButton({ board, running, submittable, dispatch, onMessa
     } catch {
       setRetry(null);
       dispatch({ type: "requestFailed", code: "ERROR" });
-      const result = { message: "The live check could not be completed.", canRetry: true };
+      const result = { message: "The real drive times check could not be completed.", canRetry: true };
       setFailure(result);
       onMessage(result.message);
     }
@@ -115,7 +116,7 @@ export function LiveCheckButton({ board, running, submittable, dispatch, onMessa
   return (
     <section aria-labelledby="live-heading" className="card live-bar">
       <div className="live-bar__text">
-        <h2 id="live-heading">Live route check</h2>
+        <h2 id="live-heading">{LIVE_CHECK_HEADING}</h2>
         <p>{PRIVACY_NOTICE}</p>
       </div>
       <button
@@ -125,11 +126,11 @@ export function LiveCheckButton({ board, running, submittable, dispatch, onMessa
         disabled={running || !submittable}
         aria-busy={running}
       >
-        Run Live Route Check
+        {LIVE_CHECK_LABEL}
       </button>
       {running && (
         <p className="live-bar__progress">
-          <progress aria-label="Live route check in progress" />{" "}
+          <progress aria-label="Checking real drive times" />{" "}
           {retry !== null ? retryMessage(retry) : "Checking routes..."}
         </p>
       )}

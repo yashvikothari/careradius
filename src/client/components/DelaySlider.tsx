@@ -1,6 +1,7 @@
 "use client";
 
 import type { Dispatch } from "react";
+import { DELAY_LABEL } from "./copy";
 import { BUFFER_MAX, BUFFER_MIN, type BoardAction } from "../state";
 
 interface Props {
@@ -11,7 +12,7 @@ interface Props {
 export function DelaySlider({ buffer, dispatch }: Props) {
   return (
     <div className="card">
-      <label htmlFor="delay-slider">Delay buffer: {buffer} min</label>
+      <label htmlFor="delay-slider">{DELAY_LABEL}: {buffer} min</label>
       <input
         id="delay-slider"
         type="range"

@@ -67,6 +67,20 @@ test("initial load makes no API, backend, DynamoDB or Amazon Location requests",
 
   expect(urls.filter(isForbidden)).toEqual([]);
   await expect(page.locator('input[type="password"], input[type="email"]')).toHaveCount(0);
+
+  // Three tabs, "Test What-If" selected by default, step strip visible.
+  await expect(page.getByRole("tab")).toHaveCount(3);
+  for (const name of ["Test What-If", "Homes & Helpers", "Save & Compare"]) {
+    await expect(page.getByRole("tab", { name })).toBeVisible();
+  }
+  await expect(page.getByRole("tab", { name: "Test What-If" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("list", { name: "How to use Care Radius" })).toBeVisible();
+
+  // Place search box is present, but nothing was searched on load.
+  await expect(page.getByRole("searchbox", { name: "Find any area" })).toBeVisible();
+  expect(urls.filter((u) => new URL(u).pathname.startsWith("/api/search-place"))).toEqual([]);
+
+  await page.getByRole("tab", { name: "Save & Compare" }).click();
   await expect(page.getByRole("button", { name: "Sign in to save boards" })).toBeVisible();
 });
 
@@ -84,13 +98,13 @@ test("live check with a mocked route renders live results and makes zero AWS cal
 
   await page.goto("/");
   await expectSampleBoard(page);
-  await page.getByRole("button", { name: "Run Live Route Check" }).click();
+  await page.getByRole("button", { name: "Check Real Drive Times" }).click();
 
   await expect(page.getByTestId("mode-pill")).toHaveText("Live Mode (Amazon Location Geo-Routes)");
   const table = page.getByRole("table");
   for (const name of ["Prahlad Nagar", "Bopal", "Chandkheda"]) {
     await expect(table.getByRole("row", { name: new RegExp(`^${name}`) })).toContainText(
-      /Resilient|Fragile|Outside limits/,
+      /Safe \(Backup ready\)|At Risk \(Only 1 helper left\)|Too Far \(Over time limit\)/,
     );
   }
   expect(liveCalls).toBe(1);

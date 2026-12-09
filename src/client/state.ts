@@ -53,6 +53,37 @@ export type BoardAction =
   | { type: "resetToSample" }
   | { type: "replaceBoard"; board: Board };
 
+export const HOME_LIMIT_MESSAGE = `You already have ${LIMITS.maxHomes} homes, which is the limit. Remove one first, then add this place.`;
+export const HELPER_LIMIT_MESSAGE = `You already have ${LIMITS.maxAnchors} helpers, which is the limit. Remove one first, then add this place.`;
+export const SEARCH_HELPER_TYPE: AnchorType = "Caregiver";
+export const SEARCH_HELPER_MINUTES = 20;
+
+export interface SearchedPlace {
+  label: string;
+  lon: number;
+  lat: number;
+}
+
+/** Pure: the action that adds a searched place, or a limit message when the Board is full. */
+export function addPlace(
+  board: Board,
+  place: SearchedPlace,
+  kind: "home" | "helper",
+): { action: BoardAction; message?: undefined } | { action?: undefined; message: string } {
+  const label = [...place.label].slice(0, LIMITS.maxLabel).join("");
+  if (kind === "home") {
+    if (board.homes.length >= LIMITS.maxHomes) return { message: HOME_LIMIT_MESSAGE };
+    return { action: { type: "addHome", home: { label, lon: place.lon, lat: place.lat } } };
+  }
+  if (board.anchors.length >= LIMITS.maxAnchors) return { message: HELPER_LIMIT_MESSAGE };
+  return {
+    action: {
+      type: "addAnchor",
+      anchor: { type: SEARCH_HELPER_TYPE, label, lon: place.lon, lat: place.lat, allowedMinutes: SEARCH_HELPER_MINUTES },
+    },
+  };
+}
+
 export function initialState(): BoardState {
   return {
     board: SAMPLE_BOARD,

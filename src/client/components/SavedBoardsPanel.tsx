@@ -3,8 +3,10 @@
 // Lazy-only: loaded through import() after the user opens the panel.
 // This chunk is the only client code that touches src/persistence.
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import type { Board } from "../../engine/types";
+import type { Board, MinutesMatrix } from "../../engine/types";
 import { LIMITS } from "../../validation/limits";
+import { CompareCard } from "./CompareCard";
+import { friendlyAuthError, PASSWORD_HELP, validateCredentials } from "./credentials";
 
 interface AuthUserInfo {
   id: string;
@@ -31,11 +33,15 @@ interface Props {
   onLoadBoard: (board: Board) => void;
   /** Sends a message to the polite live region. */
   onMessage: (message: string) => void;
+  /** Active minutes, Extra traffic delay, and basis of the current Board (for Compare). */
+  minutes?: MinutesMatrix | null;
+  buffer?: number;
+  basis?: "sample" | "live";
 }
 
 const LOAD_LIMIT_MESSAGE = "Could not load board";
 
-export default function SavedBoardsPanel({ board, onLoadBoard, onMessage }: Props) {
+export default function SavedBoardsPanel({ board, onLoadBoard, onMessage, minutes = null, buffer = 0, basis = "sample" }: Props) {
   const [user, setUser] = useState<AuthUserInfo | null>(null);
   const [checking, setChecking] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -45,6 +51,7 @@ export default function SavedBoardsPanel({ board, onLoadBoard, onMessage }: Prop
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
   const [boards, setBoards] = useState<BoardSummary[]>([]);
+  const [compare, setCompare] = useState<{ name: string; board: Board } | null>(null);
   const mounted = useRef(true);
 
   useEffect(() => {
@@ -102,10 +109,15 @@ export default function SavedBoardsPanel({ board, onLoadBoard, onMessage }: Prop
   async function submitAuth(mode: "in" | "up", e?: FormEvent) {
     e?.preventDefault();
     const credentials = { email: email.trim(), password };
+    const check = validateCredentials(credentials);
+    if (!check.ok) {
+      setPassword("");
+      return fail(check.message);
+    }
     const res = await run<AuthUserInfo | null>(() => persistence().then((p) => (mode === "in" ? p.signIn(credentials) : p.signUp(credentials))));
     if (!mounted.current) return;
     setPassword("");
-    if (!res.ok) return fail(res.message);
+    if (!res.ok) return fail(friendlyAuthError(res.code));
     if (!res.value) {
       return ok(mode === "up" ? "Account created. Sign in to continue." : "Could not sign in");
     }
@@ -153,6 +165,23 @@ export default function SavedBoardsPanel({ board, onLoadBoard, onMessage }: Prop
     ok(`Loaded "${summary.name}".`);
   }
 
+  async function handleCompare(summary: BoardSummary) {
+    const res = await run<{ board: Board }>(() => persistence().then((p) => p.loadBoard(summary.id)));
+    if (!mounted.current) return;
+    if (!res.ok) return fail(res.message);
+    const { anchors, homes } = res.value.board;
+    if (
+      anchors.length < LIMITS.minAnchors ||
+      anchors.length > LIMITS.maxAnchors ||
+      homes.length < LIMITS.minHomes ||
+      homes.length > LIMITS.maxHomes
+    ) {
+      return fail(LOAD_LIMIT_MESSAGE);
+    }
+    setCompare({ name: summary.name, board: res.value.board });
+    ok(`Comparing "${summary.name}".`);
+  }
+
   async function handleDelete(summary: BoardSummary) {
     const res = await run(() => persistence().then((p) => p.deleteBoard(summary.id)));
     if (!mounted.current) return;
@@ -187,8 +216,10 @@ export default function SavedBoardsPanel({ board, onLoadBoard, onMessage }: Prop
               maxLength={128}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              aria-describedby="auth-password-help"
               required
             />
+            <p id="auth-password-help">{PASSWORD_HELP}</p>
           </div>
           <button type="submit" disabled={busy}>
             Sign in
@@ -228,6 +259,9 @@ export default function SavedBoardsPanel({ board, onLoadBoard, onMessage }: Prop
                   <button type="button" disabled={busy} onClick={() => handleLoad(b)} aria-label={`Load ${b.name}`}>
                     Load
                   </button>{" "}
+                  <button type="button" disabled={busy} onClick={() => handleCompare(b)} aria-label={`Compare ${b.name}`}>
+                    Compare
+                  </button>{" "}
                   <button type="button" disabled={busy} onClick={() => handleDelete(b)} aria-label={`Delete ${b.name}`}>
                     Delete
                   </button>
@@ -236,6 +270,19 @@ export default function SavedBoardsPanel({ board, onLoadBoard, onMessage }: Prop
             </ul>
           )}
         </div>
+      )}
+      {compare && (
+        <CompareCard
+          current={{ board, minutes, basis }}
+          buffer={buffer}
+          saved={compare}
+          onSwitch={() => {
+            onLoadBoard(compare.board);
+            ok(`Switched to "${compare.name}".`);
+            setCompare(null);
+          }}
+          onClose={() => setCompare(null)}
+        />
       )}
       {error && <p role="alert">{error}</p>}
       {info && !error && <p role="status">{info}</p>}

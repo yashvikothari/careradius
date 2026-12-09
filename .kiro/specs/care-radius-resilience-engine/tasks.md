@@ -396,7 +396,7 @@ Rules that apply to every task:
     - Argument parsing with the command runner mocked: default is `preview`, production is refused without confirmation, build failure stops before deploy, and a failed credential check stops the run
     - _Requirements: 18.5, 18.6, 18.7_
 
-  - [ ] 18.5 Provision role, table, app, and variables (needs user approval first)
+  - [x] 18.5 Provision role, table, app, and variables (needs user approval first)
     - STOP and ask the user to approve `--role-permissions-mode full`, which changes the environment's permissions model. Do not continue without a clear yes
     - After approval and `aws amplifygen3 app list`: create the preview role with `aws iam create-role` and `put-role-policy`, create the table and TTL with `aws dynamodb create-table` and `update-time-to-live`, then `aws amplifygen3 create --name careradius --role-permissions-mode full`, `env edit --role-arn <role> --env preview`, and `integration connect custom --name careradius_rate_limits --arn <table-arn> --integ-env-var RATE_LIMIT_TABLE=careradius-rate-limits -e preview`
     - Reconcile `amplify.jsonc` with the real `create` output, keeping its output
@@ -404,7 +404,7 @@ Rules that apply to every task:
     - Do not delete the CLI-created `PowerUserAccess` roles without separate user approval. Create production roles and variables only when the user confirms production
     - _Requirements: 12.8, 17.1, 17.2, 17.3, 17.4, 17.5, 17.6, 18.1_
 
-  - [ ] 18.6 Deploy to the Preview_Environment
+  - [x] 18.6 Deploy to the Preview_Environment
     - Run `node scripts/deploy.mjs` with no environment, after task 19.3 passes. Confirm the deploy output shows `preview`
     - _Requirements: 18.1, 18.5, 18.6_
 

@@ -106,9 +106,9 @@ async function goLive(c1Far: boolean) {
     vi.fn(async () => new Response(JSON.stringify(liveBody(c1Far)), { status: 200, headers: { "Content-Type": "application/json" } })),
   );
   render(<BoardApp />);
-  fireEvent.click(screen.getByRole("button", { name: "Run Live Route Check" }));
+  fireEvent.click(screen.getByRole("button", { name: "Check Real Drive Times" }));
   await screen.findByRole("group", { name: /Map layers/ }).catch(() => undefined);
-  await waitFor(() => expect(screen.getByRole("checkbox", { name: /Isoline: Caregiver 1/ })).toBeInTheDocument());
+  await waitFor(() => expect(screen.getByRole("checkbox", { name: /Reach zone: Caregiver 1/ })).toBeInTheDocument());
   const fetchSpy = throwingFetch();
   vi.stubGlobal("fetch", fetchSpy);
   return fetchSpy;
@@ -133,7 +133,7 @@ describe("BoardApp map and overlap", () => {
     const table = screen.getByRole("table");
     for (const name of ["Prahlad Nagar", "Bopal", "Chandkheda"]) {
       const row = within(table).getByRole("row", { name: new RegExp(`^${name}`) });
-      expect(row).toHaveTextContent(/Resilient|Fragile|Outside limits/);
+      expect(row).toHaveTextContent(/Safe \(Backup ready\)|At Risk \(Only 1 helper left\)|Too Far \(Over time limit\)/);
     }
     expect(screen.queryByRole("checkbox", { name: "Overlap" })).toBeNull();
   });
@@ -144,8 +144,8 @@ describe("BoardApp map and overlap", () => {
     expect(screen.queryByTestId("no-overlap")).toBeNull();
     await waitFor(() => expect(vis("overlap-fill")).toBe("visible"));
 
-    const c1 = layerBox(/Isoline: Caregiver 1/);
-    const c2 = layerBox(/Isoline: Caregiver 2/);
+    const c1 = layerBox(/Reach zone: Caregiver 1/);
+    const c2 = layerBox(/Reach zone: Caregiver 2/);
     const overlap = layerBox(/^Overlap$/);
 
     fireEvent.click(c1);

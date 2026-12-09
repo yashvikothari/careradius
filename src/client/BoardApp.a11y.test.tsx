@@ -78,7 +78,7 @@ describe("BoardApp accessibility", () => {
   it("has no axe violations with a toggle on and a changed slider", async () => {
     const { container } = await renderApp();
     fireEvent.click(screen.getByRole("checkbox", { name: /Caregiver 1 .* unavailable/ }));
-    fireEvent.change(screen.getByLabelText(/Delay buffer/), { target: { value: "4" } });
+    fireEvent.change(screen.getByLabelText(/Extra traffic delay/), { target: { value: "4" } });
     (expect(await axe(container)) as unknown as { toHaveNoViolations: () => void }).toHaveNoViolations();
   });
 
@@ -89,9 +89,9 @@ describe("BoardApp accessibility", () => {
     for (const box of checkboxes) {
       expect(box).toHaveAccessibleName(/unavailable$/);
     }
-    expect(screen.getByRole("slider", { name: /Delay buffer/ })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Run Live Route Check" })).toBeInTheDocument();
-    expect(screen.getByRole("group", { name: /Failover/ })).toBeInTheDocument();
+    expect(screen.getByRole("slider", { name: /Extra traffic delay/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Check Real Drive Times" })).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: /What if someone cannot come/ })).toBeInTheDocument();
     expect(screen.getByRole("table")).toBeInTheDocument();
     for (const button of screen.getAllByRole("button")) {
       expect(button).toHaveAccessibleName();
@@ -113,7 +113,7 @@ describe("BoardApp accessibility", () => {
 
   it("operates the slider with keyboard focus and announces the change", async () => {
     await renderApp();
-    const slider = screen.getByRole("slider", { name: /Delay buffer/ }) as HTMLInputElement;
+    const slider = screen.getByRole("slider", { name: /Extra traffic delay/ }) as HTMLInputElement;
     expect(slider).toHaveAttribute("aria-valuetext", "0 minutes");
     slider.focus();
     expect(slider).toHaveFocus();
@@ -121,14 +121,14 @@ describe("BoardApp accessibility", () => {
     // change event a browser emits for an arrow key.
     fireEvent.change(slider, { target: { value: "2" } });
     expect(slider).toHaveAttribute("aria-valuetext", "2 minutes");
-    expect(screen.getByRole("status")).toHaveTextContent("Delay buffer set to 2 minutes.");
+    expect(screen.getByRole("status")).toHaveTextContent("Extra traffic delay set to 2 minutes.");
   });
 
   it("starts the live check from the keyboard", async () => {
     const fetchOk = vi.fn(async () => new Response("{}", { status: 503 }));
     vi.stubGlobal("fetch", fetchOk);
     await renderApp();
-    const button = screen.getByRole("button", { name: "Run Live Route Check" });
+    const button = screen.getByRole("button", { name: "Check Real Drive Times" });
     button.focus();
     expect(button).toHaveFocus();
     expect(button).toBeEnabled();
@@ -142,23 +142,23 @@ describe("BoardApp accessibility", () => {
     await renderApp();
     const region = screen.getByRole("status");
     expect(region).toHaveAttribute("aria-live", "polite");
-    expect(region).toHaveTextContent(/Bopal: .*Fragile/);
+    expect(region).toHaveTextContent(/Bopal: .*At Risk \(Only 1 helper left\)/);
 
     fireEvent.click(screen.getByRole("checkbox", { name: /Caregiver 1 \(Maninagar\) unavailable/ }));
     expect(region).toHaveTextContent("Toggled Caregiver 1 (Maninagar).");
     expect(region).toHaveTextContent(/Prahlad Nagar: /);
 
-    fireEvent.change(screen.getByLabelText(/Delay buffer/), { target: { value: "3" } });
-    expect(region).toHaveTextContent("Delay buffer set to 3 minutes.");
-    expect(region).toHaveTextContent(/Bopal: .*Outside limits/);
+    fireEvent.change(screen.getByLabelText(/Extra traffic delay/), { target: { value: "3" } });
+    expect(region).toHaveTextContent("Extra traffic delay set to 3 minutes.");
+    expect(region).toHaveTextContent(/Bopal: .*Too Far \(Over time limit\)/);
   });
 
   it("uses text and an icon with each status, not colour alone", async () => {
     await renderApp();
     const table = screen.getByRole("table");
-    expect(table).toHaveTextContent("✔ Resilient");
-    expect(table).toHaveTextContent("⚠ Fragile");
-    expect(table).toHaveTextContent("✖ Outside limits");
+    expect(table).toHaveTextContent("✔ Safe (Backup ready)");
+    expect(table).toHaveTextContent("⚠ At Risk (Only 1 helper left)");
+    expect(table).toHaveTextContent("✖ Too Far (Over time limit)");
   });
 
   it("supports a 360 px layout", async () => {

@@ -13,7 +13,7 @@ test("basemap attribution is visible at 360 px with no interaction", async ({ pa
     ["OpenMapTiles", "https://www.openmaptiles.org/"],
     ["OpenStreetMap", "https://www.openstreetmap.org/copyright"],
   ]) {
-    const link = attribution.getByRole("link", { name });
+    const link = attribution.getByRole("link", { name }).first();
     await expect(link).toBeVisible();
     await expect(link).toHaveAttribute("href", href);
   }

@@ -13,6 +13,10 @@ vi.mock("@aws-amplifygen3/backend-client-js", async () => {
 configure({ asyncUtilTimeout: 8000 });
 
 const OPEN = /Sign in to save boards/;
+
+function openTab(name: string) {
+  fireEvent.click(screen.getByRole("tab", { name }));
+}
 const USER = { id: "u1", email: "a@b.co" };
 
 function anchorRow(i: number) {
@@ -58,12 +62,14 @@ describe("SavedBoards (optional persistence UI)", () => {
 
   it("requests and loads nothing until the user clicks, and guest features work", () => {
     render(<BoardApp />);
+    openTab("Save & Compare");
     expect(screen.getByText(/Optional\. You can use everything else without signing in/)).toBeInTheDocument();
     expect(screen.queryByLabelText("Email")).toBeNull();
     expect(fake.getSessionFn).not.toHaveBeenCalled();
     expect(fake.calls).toHaveLength(0);
     expect(fetchSpy).not.toHaveBeenCalled();
 
+    openTab("Test What-If");
     const toggle = screen.getByRole("checkbox", { name: /Caregiver 2 \(Satellite\) unavailable/ });
     fireEvent.click(toggle);
     expect(toggle).toBeChecked();
@@ -72,6 +78,7 @@ describe("SavedBoards (optional persistence UI)", () => {
 
   it("shows the sign-in form after the click, reading the session only then", async () => {
     render(<BoardApp />);
+    openTab("Save & Compare");
     fireEvent.click(screen.getByRole("button", { name: OPEN }));
     expect(await screen.findByLabelText("Email")).toBeInTheDocument();
     expect(fake.getSessionFn).toHaveBeenCalledTimes(1);
@@ -81,6 +88,7 @@ describe("SavedBoards (optional persistence UI)", () => {
   it("shows a sign-in failure in role=alert and clears the password", async () => {
     fake.signInEmail.mockResolvedValue({ data: null, error: { message: "pg_internal detail" } });
     render(<BoardApp />);
+    openTab("Save & Compare");
     fireEvent.click(screen.getByRole("button", { name: OPEN }));
     fireEvent.change(await screen.findByLabelText("Email"), { target: { value: "a@b.co" } });
     const pw = screen.getByLabelText("Password") as HTMLInputElement;
@@ -98,12 +106,14 @@ describe("SavedBoards (optional persistence UI)", () => {
     fake.getSessionFn.mockResolvedValue({ data: { session: { user: USER } }, error: null });
     fake.handler = () => ({ error: { message: "pg_internal" }, status: 500 });
     render(<BoardApp />);
+    openTab("Save & Compare");
     fireEvent.click(screen.getByRole("button", { name: OPEN }));
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent("Saving is unavailable");
 
     const table = screen.getByRole("table");
-    expect(within(table).getByRole("row", { name: /^Bopal/ })).toHaveTextContent("Fragile");
+    expect(within(table).getByRole("row", { name: /^Bopal/ })).toHaveTextContent("At Risk (Only 1 helper left)");
+    openTab("Test What-If");
     const toggle = screen.getByRole("checkbox", { name: /Caregiver 2 \(Satellite\) unavailable/ });
     fireEvent.click(toggle);
     expect(toggle).toBeChecked();
@@ -112,10 +122,14 @@ describe("SavedBoards (optional persistence UI)", () => {
   it("loads a saved board, replacing the current one, without touching localStorage", async () => {
     signedInHandler();
     render(<BoardApp />);
+    openTab("Save & Compare");
     fireEvent.click(screen.getByRole("button", { name: OPEN }));
     fireEvent.click(await screen.findByRole("button", { name: "Load Saved one" }));
 
-    await waitFor(() => expect(screen.getByLabelText("Label of Loaded home")).toHaveValue("Loaded home"));
+    // Wait for the load to finish before leaving the tab (leaving unmounts the panel).
+    expect(await screen.findByText('Loaded "Saved one".', { selector: ".status-region" })).toBeInTheDocument();
+    openTab("Homes & Helpers");
+    expect(screen.getByLabelText("Label of Loaded home")).toHaveValue("Loaded home");
     expect(screen.queryByLabelText("Label of Bopal")).toBeNull();
     expect(setItem).not.toHaveBeenCalled();
     expect(JSON.stringify(fake.calls)).not.toContain("owner_id");
@@ -124,10 +138,12 @@ describe("SavedBoards (optional persistence UI)", () => {
   it("keeps the current board when a saved board exceeds the limits", async () => {
     signedInHandler([0, 1, 2, 3, 4, 5].map(anchorRow));
     render(<BoardApp />);
+    openTab("Save & Compare");
     fireEvent.click(screen.getByRole("button", { name: OPEN }));
     fireEvent.click(await screen.findByRole("button", { name: "Load Saved one" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Could not load board");
+    openTab("Homes & Helpers");
     expect(screen.getByLabelText("Label of Bopal")).toBeInTheDocument();
     expect(screen.queryByLabelText("Label of Loaded home")).toBeNull();
   });
@@ -135,10 +151,12 @@ describe("SavedBoards (optional persistence UI)", () => {
   it("keeps the current board when a saved board is tampered with", async () => {
     signedInHandler([{ ...anchorRow(0), lat: 999 }]);
     render(<BoardApp />);
+    openTab("Save & Compare");
     fireEvent.click(screen.getByRole("button", { name: OPEN }));
     fireEvent.click(await screen.findByRole("button", { name: "Load Saved one" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Could not load board");
+    openTab("Homes & Helpers");
     expect(screen.getByLabelText("Label of Bopal")).toBeInTheDocument();
   });
 });

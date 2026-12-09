@@ -150,7 +150,7 @@ function App({ h, gate }: { h: Harness; gate?: Promise<void> }) {
   );
 }
 
-const runButton = () => screen.getByRole("button", { name: "Run Live Route Check" });
+const runButton = () => screen.getByRole("button", { name: "Check Real Drive Times" });
 
 describe("LiveCheckButton", () => {
   it("switches to live mode on 200", async () => {
@@ -165,7 +165,7 @@ describe("LiveCheckButton", () => {
     const h = harness([() => json(502, {}), () => json(502, {}), () => json(200, LIVE_BODY)]);
     render(<App h={h} gate={gate} />);
 
-    fireEvent.change(screen.getByLabelText(/Delay buffer/), { target: { value: "3" } });
+    fireEvent.change(screen.getByLabelText(/Extra traffic delay/), { target: { value: "3" } });
     fireEvent.click(screen.getAllByRole("checkbox", { name: /unavailable/ })[0]);
     const disabledBefore = screen.getByTestId("disabled").textContent;
     expect(disabledBefore).not.toBe("");
@@ -199,7 +199,7 @@ describe("LiveCheckButton", () => {
   it("offers Try again after the final failure, keeps state, and uses a new key per click", async () => {
     const h = harness([() => json(503, { code: "OTHER", message: "Busy." })]);
     render(<App h={h} />);
-    fireEvent.change(screen.getByLabelText(/Delay buffer/), { target: { value: "4" } });
+    fireEvent.change(screen.getByLabelText(/Extra traffic delay/), { target: { value: "4" } });
     fireEvent.click(runButton());
     const again = await screen.findByRole("button", { name: "Try again" });
     expect(screen.getByRole("alert")).toHaveTextContent("Busy.");

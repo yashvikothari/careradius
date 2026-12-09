@@ -4,7 +4,7 @@
 
 CareRadius (Care Resilience Engine) is a web application that helps a family compare up to 3 candidate homes against up to 5 care anchors (Caregiver, Hospital, Office, Park). For each candidate home, the application reports whether the care arrangement survives the loss of a single caregiver or hospital, how many minutes of slack each constraint has, and the smallest relaxation of flexible constraints that would make a failing home pass.
 
-The application is deterministic and contains no AI. It ships guest-first: opening the public URL requires no login and makes no paid AWS API calls. A synthetic Ahmedabad "Sample Family Board" loads immediately. Live Amazon Location Service calls (region `ap-south-1`) happen only when the user clicks "Run Live Route Check". No traffic windows are modelled.
+The application is deterministic and contains no AI. It ships guest-first: opening the public URL requires no login and makes no paid AWS API calls. A synthetic Ahmedabad "Sample Family Board" loads immediately. Live Amazon Location Service calls (region `ap-south-1`) happen only when the user clicks "Check Real Drive Times". No traffic windows are modelled.
 
 The existing `poc/` folder proves the Amazon Location `CalculateIsolines` (Origin and Destination, Simple geometry) and `CalculateRouteMatrix` calls, using the local AWS profile `careradius`. The `poc/` folder is reference only and is not modified by this spec. Note that the PoC matrix call uses Home as origin and Anchor as destination. Caregiver anchors need the reverse direction (Caregiver to Home), as defined below.
 
@@ -47,7 +47,7 @@ The existing `poc/` folder proves the Amazon Location `CalculateIsolines` (Origi
 - **Sample_Board**: The synthetic "Sample Family Board" with Ahmedabad sample data and precomputed synthetic travel times. It is bundled with the Frontend.
 - **Basemap_Attribution**: The text "OpenFreeMap © OpenMapTiles Data from OpenStreetMap" with links to OpenFreeMap, OpenMapTiles, and OpenStreetMap, shown by the MapLibre attribution control.
 - **Sample_Mode**: The state in which the CareRadius_App uses only the Sample_Board and its bundled data, with no AWS API calls.
-- **Live_Mode**: The state after a successful "Run Live Route Check", in which Estimated_Minutes come from Amazon Location Service.
+- **Live_Mode**: The state after a successful "Check Real Drive Times", in which Estimated_Minutes come from Amazon Location Service.
 - **Guest_Mode**: Use of the CareRadius_App without sign-in. Guest_Mode depends on no PostgreSQL resource.
 - **Anchor**: A place a Candidate_Home must reach or be reached from. Each Anchor has a type, a coordinate, and an Allowed_Minutes value.
 - **Anchor_Type**: One of Caregiver, Hospital, Office, or Park.
@@ -70,6 +70,7 @@ The existing `poc/` folder proves the Amazon Location `CalculateIsolines` (Origi
 - **Resilient**: Status of a Candidate_Home that passes Baseline and passes every Failure_Scenario.
 - **Fragile**: Status of a Candidate_Home that passes Baseline and fails at least one Failure_Scenario.
 - **Outside_Limits**: Status of a Candidate_Home that fails Baseline, which means at least one Type_Group has no Anchor with Constraint_Pass.
+- **Display_Labels**: Internal status names and engine concepts in this document (Resilient, Fragile, Outside_Limits, Anchor, Failover, Delay_Buffer, isoline, slack) keep their names. The Frontend shows them to users as: Resilient = "Safe (Backup ready)", Fragile = "At Risk (Only 1 helper left)", Outside_Limits = "Too Far (Over time limit)"; Anchors heading = "Helpers (Caregivers, Hospitals, etc.)"; failover toggles = "What if someone cannot come?"; Delay_Buffer slider = "Extra traffic delay"; isoline layers = "Reach zone:"; the live check control = "Check Real Drive Times". The results table columns are "Home", "Result", "Time left (minutes)", "Only 1 helper?", and "What to fix".
 - **Relaxation_Hint**: For an Outside_Limits Candidate_Home, the set of the smallest integer-minute increases to Flexible_Anchor Allowed_Minutes that makes Baseline pass, with Critical_Anchors locked. Each failing Flexible Type_Group contributes exactly one increase, which is the minimum increase among that Type_Group's Anchors whose increased Allowed_Minutes stays at or below 30.
 - **Provider_Data**: Polygons, routes, durations, and distances returned by Amazon Location Service.
 - **Client_IP_Hash**: A salted HMAC-SHA-256 hash of the client IP address, with the salt held as an Amplify secret.
@@ -98,7 +99,7 @@ The existing `poc/` folder proves the Amazon Location `CalculateIsolines` (Origi
 
 1. WHEN a visitor opens the public URL, THE CareRadius_App SHALL render the Sample_Board without requiring login.
 2. WHEN the initial page load completes, THE CareRadius_App SHALL have made zero requests to Amazon Location Service, DynamoDB, or the PostgreSQL backend.
-3. WHILE the CareRadius_App is in Sample_Mode, THE CareRadius_App SHALL support the map, the failover toggles, and the Delay_Buffer slider using only bundled data.
+3. WHILE the CareRadius_App is in Sample_Mode, THE CareRadius_App SHALL support the map, the "What if someone cannot come?" toggles, and the "Extra traffic delay" slider (the Delay_Buffer) using only bundled data.
 4. THE CareRadius_App SHALL label Sample_Mode visibly as synthetic sample data.
 5. THE Sample_Board SHALL contain 5 Ahmedabad sample Anchors (2 of type Caregiver, 2 of type Hospital, and 1 of type Office) and 3 Candidate_Homes with bundled integer Estimated_Minutes that yield, at Delay_Buffer 0, at least one Resilient, one Fragile, one Outside_Limits Candidate_Home with a numeric Relaxation_Hint under the Type_Group definitions of Requirements 8 and 10.
 6. WHILE the PostgreSQL backend is paused or unreachable, THE CareRadius_App SHALL remain fully usable in Guest_Mode.
@@ -124,15 +125,15 @@ The existing `poc/` folder proves the Amazon Location `CalculateIsolines` (Origi
 
 #### Acceptance Criteria
 
-1. THE Frontend SHALL provide a control labelled "Run Live Route Check".
-2. WHEN the user clicks "Run Live Route Check", THE Frontend SHALL send the Board to a single Server_Routes endpoint.
+1. THE Frontend SHALL provide a control labelled "Check Real Drive Times".
+2. WHEN the user clicks "Check Real Drive Times", THE Frontend SHALL send the Board to a single Server_Routes endpoint.
 3. WHEN a request is accepted, THE Routing_Service SHALL call Amazon Location Service in region `ap-south-1` using the Execution_Role credentials.
 4. WHEN a request is accepted, THE Routing_Service SHALL return isoline polygons, per-pair Estimated_Minutes, and no other Provider_Data fields, in one response.
 5. WHEN the response is received, THE Frontend SHALL switch to Live_Mode and recompute all statuses using the returned Estimated_Minutes.
 6. WHILE Live_Mode is active, THE Frontend SHALL recompute failover statuses, Care_Margin, and Relaxation_Hint on the client with no further API calls.
 7. IF the Routing_Service returns an error other than 502, 503, or 504, THEN THE Frontend SHALL show the error message and keep the previous Board state and mode.
 8. IF Amazon Location Service returns no route for a Candidate_Home and Anchor pair, THEN THE Resilience_Engine SHALL treat that constraint as failing and THE Frontend SHALL show "No route found" for that pair.
-9. THE Frontend SHALL count each click on "Run Live Route Check" as one Live_Mode request for rate-limit purposes.
+9. THE Frontend SHALL count each click on "Check Real Drive Times" as one Live_Mode request for rate-limit purposes.
 
 ### Requirement 5: Direction-aware isolines and overlap
 
@@ -146,7 +147,7 @@ The existing `poc/` folder proves the Amazon Location `CalculateIsolines` (Origi
 4. WHEN isolines are returned, THE Spatial_Engine SHALL compute the intersection of all enabled Anchors' polygons using Turf.js and return it as the overlap polygon.
 5. IF the intersection is empty, THEN THE Frontend SHALL display "No overlap" and SHALL still display each Candidate_Home's status.
 6. WHEN the user toggles an Anchor off or on, THE Frontend SHALL recompute the overlap polygon on the client from the isolines already received, with no API call.
-7. THE Frontend SHALL draw each Anchor's isoline and the overlap polygon as separate map layers that the user can show or hide.
+7. THE Frontend SHALL draw each Anchor's isoline and the overlap polygon as separate map layers that the user can show or hide, and SHALL label each isoline layer with text that starts with "Reach zone:".
 
 ### Requirement 6: Exact route verification per candidate home
 
@@ -358,13 +359,13 @@ The existing `poc/` folder proves the Amazon Location `CalculateIsolines` (Origi
 
 #### Acceptance Criteria
 
-1. THE Frontend SHALL make every control, including the failover toggles, the Delay_Buffer slider, and "Run Live Route Check", operable with the keyboard.
-2. THE Frontend SHALL provide a list or table view of Anchors, Candidate_Homes, statuses, and Care_Margins that carries the same information as the map.
+1. THE Frontend SHALL make every control, including the "What if someone cannot come?" toggles, the "Extra traffic delay" slider, and "Check Real Drive Times", operable with the keyboard.
+2. THE Frontend SHALL provide a list or table view of Anchors (headed "Helpers (Caregivers, Hospitals, etc.)"), Candidate_Homes, statuses, and Care_Margins that carries the same information as the map. The results table columns are "Home", "Result", "Time left (minutes)", "Only 1 helper?", and "What to fix".
 3. THE Frontend SHALL give each toggle and slider an accessible name and expose its state to assistive technology.
 4. THE Frontend SHALL announce status changes caused by a toggle or slider in an ARIA live region.
-5. THE Frontend SHALL meet WCAG 2.2 AA contrast for text and for the Resilient, Fragile, and Outside_Limits indicators.
+5. THE Frontend SHALL meet WCAG 2.2 AA contrast for text and for the Resilient, Fragile, and Outside_Limits indicators (displayed as "Safe (Backup ready)", "At Risk (Only 1 helper left)", and "Too Far (Over time limit)").
 6. THE Frontend SHALL be usable at viewport widths from 360 px.
-7. WHILE a Live Route Check is in progress, THE Frontend SHALL show a progress indicator and disable the "Run Live Route Check" control.
+7. WHILE a Live Route Check is in progress, THE Frontend SHALL show a progress indicator and disable the "Check Real Drive Times" control.
 
 ### Requirement 20: Testability of the deterministic engine
 

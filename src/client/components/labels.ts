@@ -4,8 +4,8 @@ export const ANCHOR_TYPES: AnchorType[] = ["Caregiver", "Hospital", "Office", "P
 
 export function directionRuleText(type: AnchorType): string {
   return type === "Caregiver"
-    ? "Route direction: from the anchor to the home"
-    : "Route direction: from the home to the anchor";
+    ? "Drive direction: from the helper to the home"
+    : "Drive direction: from the home to the helper";
 }
 
 /** Display label: the user's label, else the type plus its position among same-type anchors. */

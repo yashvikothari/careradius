@@ -5,6 +5,7 @@ import type { Anchor, AnchorType } from "../../engine/types";
 import { LIMITS } from "../../validation/limits";
 import type { BoardAction } from "../state";
 import { NumberField } from "./CoordinateField";
+import { HELPERS_HEADING } from "./copy";
 import { ANCHOR_TYPES, anchorName, directionRuleText } from "./labels";
 
 interface Props {
@@ -17,8 +18,8 @@ export function AnchorList({ anchors, dispatch }: Props) {
   const atMin = anchors.length <= LIMITS.minAnchors;
   return (
     <section aria-labelledby="anchors-heading" className="card">
-      <h2 id="anchors-heading">Anchors</h2>
-      <ul className="editor-list">
+      <h2 id="anchors-heading">{HELPERS_HEADING}</h2>
+      <ul className="editor-list editor-cards">
         {anchors.map((a) => {
           const name = anchorName(anchors, a.id);
           return (
@@ -38,7 +39,7 @@ export function AnchorList({ anchors, dispatch }: Props) {
                 </select>
               </label>
               <label>
-                Label
+                Name
                 <input
                   type="text"
                   value={a.label ?? ""}
@@ -48,21 +49,7 @@ export function AnchorList({ anchors, dispatch }: Props) {
                 />
               </label>
               <NumberField
-                label="Longitude"
-                value={a.lon}
-                min={-180}
-                max={180}
-                onCommit={(lon) => dispatch({ type: "editAnchor", id: a.id, patch: { lon } })}
-              />
-              <NumberField
-                label="Latitude"
-                value={a.lat}
-                min={-90}
-                max={90}
-                onCommit={(lat) => dispatch({ type: "editAnchor", id: a.id, patch: { lat } })}
-              />
-              <NumberField
-                label="Allowed minutes"
+                label="Max minutes"
                 value={a.allowedMinutes}
                 min={LIMITS.minAllowed}
                 max={LIMITS.maxAllowed}
@@ -70,6 +57,25 @@ export function AnchorList({ anchors, dispatch }: Props) {
                 onCommit={(allowedMinutes) => dispatch({ type: "editAnchor", id: a.id, patch: { allowedMinutes } })}
               />
               <p className="editor-row__note">{directionRuleText(a.type)}</p>
+              <details className="editor-row__gps">
+                <summary>Edit GPS coordinates</summary>
+                <div className="editor-row__gps-fields">
+                  <NumberField
+                    label="Longitude"
+                    value={a.lon}
+                    min={-180}
+                    max={180}
+                    onCommit={(lon) => dispatch({ type: "editAnchor", id: a.id, patch: { lon } })}
+                  />
+                  <NumberField
+                    label="Latitude"
+                    value={a.lat}
+                    min={-90}
+                    max={90}
+                    onCommit={(lat) => dispatch({ type: "editAnchor", id: a.id, patch: { lat } })}
+                  />
+                </div>
+              </details>
               <button
                 type="button"
                 disabled={atMin}
@@ -89,9 +95,9 @@ export function AnchorList({ anchors, dispatch }: Props) {
           dispatch({ type: "addAnchor", anchor: { type: "Office", lon: 72.58, lat: 23.03, allowedMinutes: 20 } })
         }
       >
-        Add anchor
+        Add helper
       </button>
-      {atMax && <p>Limit reached: at most {LIMITS.maxAnchors} anchors.</p>}
+      {atMax && <p>Limit reached: at most {LIMITS.maxAnchors} helpers. Remove one first.</p>}
     </section>
   );
 }

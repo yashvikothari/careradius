@@ -1,13 +1,10 @@
 import type { HomeResult, Hint } from "../../engine/classify";
 import { MAX_ALLOWED } from "../../engine/hint";
 import type { Board, Status } from "../../engine/types";
+import { RESULT_COLUMNS, STATUS_LABEL } from "./copy";
 import { anchorName, homeName } from "./labels";
 
-export const STATUS_TEXT: Record<Status, string> = {
-  Resilient: "Resilient",
-  Fragile: "Fragile",
-  Outside_Limits: "Outside limits",
-};
+export const STATUS_TEXT: Record<Status, string> = STATUS_LABEL;
 
 export const STATUS_ICON: Record<Status, string> = {
   Resilient: "✔",
@@ -19,13 +16,13 @@ export function hintLines(board: Board, hint: Hint): string[] {
   const name = (id: string) => anchorName(board.anchors, id);
   switch (hint.kind) {
     case "relax":
-      return hint.increases.map((i) => `Increase ${name(i.anchorId)} limit by ${i.byMinutes} min`);
+      return hint.increases.map((i) => `Allow ${i.byMinutes} more minutes for ${name(i.anchorId)}`);
     case "critical-fails":
-      return ["Cannot fix by relaxing flexible anchors"];
+      return ["Allowing more time for the other helpers does not fix this"];
     case "exceeds-limit":
-      return [`Needs more than ${MAX_ALLOWED} min on ${name(hint.anchorId)}`];
+      return [`Needs more than ${MAX_ALLOWED} minutes for ${name(hint.anchorId)}`];
     case "no-route":
-      return ["No route found"];
+      return ["No road route found"];
   }
 }
 
@@ -36,19 +33,19 @@ interface Props {
 
 export function ResultsTable({ board, results }: Props) {
   if (!results) {
-    return <p>No results yet. Run the live route check for this Board.</p>;
+    return <p>No results yet. Click &quot;Check Real Drive Times&quot; for this Board.</p>;
   }
   return (
-    <div className="table-scroll" role="region" aria-label="Resilience results table" tabIndex={0}>
+    <div className="table-scroll" role="region" aria-label="Results table" tabIndex={0}>
     <table>
-      <caption>Resilience by home</caption>
+      <caption>Results for each home</caption>
       <thead>
         <tr>
-          <th scope="col">Home</th>
-          <th scope="col">Status</th>
-          <th scope="col">Care margin (minutes)</th>
-          <th scope="col">Fragile anchors</th>
-          <th scope="col">Hint</th>
+          {RESULT_COLUMNS.map((c) => (
+            <th key={c} scope="col">
+              {c}
+            </th>
+          ))}
         </tr>
       </thead>
       <tbody>
@@ -69,7 +66,7 @@ export function ResultsTable({ board, results }: Props) {
                   {r.baseline.map((c) => (
                     <li key={c.anchorId}>
                       {anchorName(board.anchors, c.anchorId)}:{" "}
-                      {c.careMargin === null ? "No route found" : c.careMargin}
+                      {c.careMargin === null ? "No road route found" : c.careMargin}
                     </li>
                   ))}
                 </ul>

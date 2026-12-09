@@ -36,6 +36,7 @@ Next.js 15.5.15+/16.x via the Gen 3 adapter. OpenFreeMap as the basemap (confirm
 - Baseline passes when every type group that has at least one enabled anchor passes.
 - A Failure_Scenario disables exactly one Caregiver or Hospital anchor. It passes when every remaining type group still passes. A Caregiver or Hospital type group left with no enabled anchor fails the scenario (Backup_Rule).
 - Resilient: Baseline passes and every scenario passes. Fragile: Baseline passes and some scenario fails. Outside_Limits: Baseline fails.
+- Display labels: the engine identifiers `Resilient`, `Fragile`, and `Outside_Limits` stay unchanged in code, tests, and this document. The UI shows them as "Safe (Backup ready)", "At Risk (Only 1 helper left)", and "Too Far (Over time limit)". Other UI labels: Anchors heading "Helpers (Caregivers, Hospitals, etc.)", failover toggles "What if someone cannot come?", Delay_Buffer slider "Extra traffic delay", isoline layers "Reach zone:".
 - Care_Margin stays per anchor and home pair. Type groups affect only pass or fail, not margins.
 
 **Sample_Board consequence.** A Resilient home needs a backup for every Caregiver and Hospital anchor, which takes 4 of the 5 anchor slots. The fifth slot holds one Office anchor, so the Sample_Board (Requirement 2.5) has 2 Caregivers, 2 Hospitals, and 1 Office. The Office is a Flexible_Anchor, which lets one home show a numeric Relaxation_Hint while the Caregiver and Hospital limits stay locked. The Office type group has a single anchor and is not a failover toggle target, because only Caregiver and Hospital anchors get toggles. Park remains available by editing an anchor's type. A Board with no Caregiver or Hospital anchor has no scenarios, so a home that passes Baseline is Resilient.
@@ -56,7 +57,7 @@ flowchart LR
     App --> Val[Board validation - pure, shared]
     App --> Map[MapLibre map layers]
     App --> Sample[Sample Board data]
-    App -. dynamic import on Run Live Route Check .-> Live[LiveClient + RetryHandler]
+    App -. dynamic import on Check Real Drive Times .-> Live[LiveClient + RetryHandler]
     App -. dynamic import on first isolines .-> Spatial[SpatialEngine - Turf]
     App -. dynamic import on Sign in .-> Persist[Auth + BoardStore]
   end
@@ -73,7 +74,7 @@ flowchart LR
   Map --> Tiles[OpenFreeMap tiles]
 ```
 
-### Request sequence for "Run Live Route Check"
+### Request sequence for "Check Real Drive Times"
 
 ```mermaid
 sequenceDiagram
@@ -82,7 +83,7 @@ sequenceDiagram
   participant R as POST /api/live-check
   participant D as DynamoDB
   participant L as Amazon Location
-  U->>F: click Run Live Route Check
+  U->>F: click Check Real Drive Times
   F->>F: validate Board locally, create Idempotency-Key (one per click)
   F->>R: POST Board
   R->>R: method, kill switch, body size, schema
@@ -307,12 +308,12 @@ One JSON line per request with exactly: `ts`, `outcome`, `anchors`, `homes`, `ra
 | Component | Role |
 |---|---|
 | `BoardApp` | Holds state (reducer): Board, `mode` (`sample` or `live`), `buffer` (0 to 10), `disabledIds`, `liveData` (in memory only), request status. Derives results with `classifyBoard` in `useMemo`. |
-| `MapView` | MapLibre GL map with an always-expanded attribution control (OpenFreeMap, OpenMapTiles, OpenStreetMap), separate layers for each anchor isoline and the overlap polygon, toggles to show or hide layers, click-to-add, drag-to-move. |
-| `AnchorList` / `HomeList` | Editable rows: type, label (max 40), coordinates, allowed minutes, Direction_Rule text. Add buttons disabled at limits. |
-| `ResultsTable` | Accessible table with status text + icon, Care_Margin per pair (negatives shown), hint text, "No route found". Same information as the map. |
-| `FailoverToggles` | One switch per Caregiver and Hospital anchor. |
-| `DelaySlider` | Native `input[type=range]` 0 to 10, step 1, with an accessible name and value text. |
-| `LiveCheckButton` | "Run Live Route Check", privacy notice, progress state, disabled while running. |
+| `MapView` | MapLibre GL map with an always-expanded attribution control (OpenFreeMap, OpenMapTiles, OpenStreetMap), separate layers for each anchor isoline (labelled "Reach zone: ...") and the overlap polygon, toggles to show or hide layers, click-to-add, drag-to-move. |
+| `AnchorList` / `HomeList` | The anchor list is headed "Helpers (Caregivers, Hospitals, etc.)". Editable rows: type, label (max 40), coordinates, allowed minutes, Direction_Rule text. Add buttons disabled at limits. |
+| `ResultsTable` | Accessible table with columns "Home", "Result", "Time left (minutes)", "Only 1 helper?", and "What to fix", status text + icon, Care_Margin per pair (negatives shown), hint text, "No route found". Same information as the map. |
+| `FailoverToggles` | One switch per Caregiver and Hospital anchor, under the label "What if someone cannot come?". |
+| `DelaySlider` | Native `input[type=range]` 0 to 10, step 1, labelled "Extra traffic delay", with an accessible name and value text. |
+| `LiveCheckButton` | "Check Real Drive Times", privacy notice, progress state, disabled while running. |
 | `StatusRegion` | `aria-live="polite"` announcements for status changes, retry progress, limits. |
 | `SampleBanner` | Visible "Sample data (synthetic)" label in Sample_Mode. |
 
@@ -497,7 +498,7 @@ CSP outline: `default-src 'self'; script-src 'self' 'unsafe-inline'; style-src '
 ### Guest Mode as a code-split path
 
 - `app/page.tsx` is a server component that renders `<BoardApp/>` and passes no secrets. `BoardApp` statically imports only: React, MapLibre, `src/engine`, `src/validation`, `src/sample`, and UI components.
-- Dynamic imports (separate chunks, loaded on user action): `live-client` (on "Run Live Route Check"), `spatial/overlap` with Turf (when isolines arrive), `persistence/*` with the backend SDK (on "Sign in").
+- Dynamic imports (separate chunks, loaded on user action): `live-client` (on "Check Real Drive Times"), `spatial/overlap` with Turf (when isolines arrive), `persistence/*` with the backend SDK (on "Sign in").
 - Server-only modules (`src/server/*`, AWS SDK) are imported only by `route.ts`, and marked with `import "server-only"`.
 - Guardrails: an ESLint `no-restricted-imports` rule for the guest entry, and a test that reads the Next.js build manifest and fails if the page's initial chunks contain the restricted packages. A Playwright smoke test records zero requests to `/api/*`, the backend host, and AWS hosts on initial load.
 
