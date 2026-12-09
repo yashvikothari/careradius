@@ -6,12 +6,8 @@ import { admit, type AdmissionResult } from "./admission";
 import { clientHash, extractClientIp } from "./client-ip";
 import { getConfig } from "./config";
 import { isLiveRoutingEnabled } from "./kill-switch";
+import { requestLogger, type RateLimitDecision, type RequestLogger } from "./log";
 import { runRouting } from "./routing-service";
-
-/** Logger dependency. Defaults to a no-op until task 14.1. Never receives provider data. */
-export interface HandlerLogger {
-  log(event: string, fields?: Record<string, string | number | boolean>): void;
-}
 
 export interface HandlerDeps {
   isEnabled: () => boolean;
@@ -19,10 +15,9 @@ export interface HandlerDeps {
   run: (board: WireBoard) => Promise<LiveResponse>;
   clientHash: (ip: string) => string;
   trustedProxyHops: () => number;
-  logger: HandlerLogger;
+  /** Receives one whitelisted entry per request. Defaults to the real stdout JSON logger. */
+  logger: RequestLogger;
 }
-
-const noopLogger: HandlerLogger = { log() {} };
 
 export const defaultDeps: HandlerDeps = {
   isEnabled: isLiveRoutingEnabled,
@@ -30,7 +25,7 @@ export const defaultDeps: HandlerDeps = {
   run: (board) => runRouting(board),
   clientHash: (ip) => clientHash(ip),
   trustedProxyHops: () => getConfig().trustedProxyHops,
-  logger: noopLogger,
+  logger: requestLogger,
 };
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -53,30 +48,64 @@ export function methodNotAllowed(): Response {
     });
 }
 
+interface RequestTrace {
+  outcome: string;
+  anchors: number;
+  homes: number;
+  rateLimit: RateLimitDecision;
+}
+
 export async function handleLiveCheck(
   request: Request,
   overrides: Partial<HandlerDeps> = {},
 ): Promise<Response> {
   const deps: HandlerDeps = { ...defaultDeps, ...overrides };
+  const start = Date.now();
+  const trace: RequestTrace = { outcome: "INTERNAL_ERROR", anchors: 0, homes: 0, rateLimit: "n/a" };
+
+  try {
+    return await process(request, deps, trace);
+  } finally {
+    // Exactly one log line per request, whitelisted fields only. Never affects the response.
+    try {
+      deps.logger.log({
+        ts: new Date(start).toISOString(),
+        outcome: trace.outcome,
+        anchors: trace.anchors,
+        homes: trace.homes,
+        rateLimit: trace.rateLimit,
+        durationMs: Date.now() - start,
+      });
+    } catch {
+      // ignore logger failures
+    }
+  }
+}
+
+async function process(request: Request, deps: HandlerDeps, trace: RequestTrace): Promise<Response> {
+  const fail = (status: number, code: string, message: string, extra?: Record<string, unknown>): Response => {
+    trace.outcome = code;
+    return error(status, code, message, extra);
+  };
 
   // 1. Kill switch (no AWS call).
   if (!deps.isEnabled()) {
-    return error(503, "LIVE_ROUTING_DISABLED", "Live routing is currently disabled.");
+    return fail(503, "LIVE_ROUTING_DISABLED", "Live routing is currently disabled.");
   }
 
   // 2. Body size, measured in bytes before parsing.
   const declared = Number(request.headers.get("content-length"));
   if (Number.isFinite(declared) && declared > LIMITS.maxBodyBytes) {
-    return error(413, "PAYLOAD_TOO_LARGE", "Request body is too large.");
+    return fail(413, "PAYLOAD_TOO_LARGE", "Request body is too large.");
   }
   let text: string;
   try {
     text = await request.text();
   } catch {
-    return error(400, "MALFORMED", ruleMessage("MALFORMED"));
+    return fail(400, "MALFORMED", ruleMessage("MALFORMED"));
   }
   if (Buffer.byteLength(text, "utf8") > LIMITS.maxBodyBytes) {
-    return error(413, "PAYLOAD_TOO_LARGE", "Request body is too large.");
+    return fail(413, "PAYLOAD_TOO_LARGE", "Request body is too large.");
   }
 
   // 3. JSON parse and validation.
@@ -84,17 +113,19 @@ export async function handleLiveCheck(
   try {
     parsed = JSON.parse(text);
   } catch {
-    return error(400, "MALFORMED", ruleMessage("MALFORMED"));
+    return fail(400, "MALFORMED", ruleMessage("MALFORMED"));
   }
   const validation = validateBoardRequest(parsed);
   if (!validation.ok) {
-    return error(400, validation.rule, ruleMessage(validation.rule));
+    return fail(400, validation.rule, ruleMessage(validation.rule));
   }
+  trace.anchors = validation.value.anchors.length;
+  trace.homes = validation.value.homes.length;
 
   // 4. Idempotency key.
   const idemKey = request.headers.get("idempotency-key");
   if (!idemKey || !UUID_RE.test(idemKey)) {
-    return error(400, "INVALID_IDEMPOTENCY_KEY", "Idempotency-Key must be a UUID.");
+    return fail(400, "INVALID_IDEMPOTENCY_KEY", "Idempotency-Key must be a UUID.");
   }
 
   // 5. Rate limit (fails closed on missing salt or any admission failure).
@@ -103,25 +134,27 @@ export async function handleLiveCheck(
     const ip = extractClientIp(request.headers.get("x-forwarded-for"), deps.trustedProxyHops());
     admission = await deps.admit({ clientHash: deps.clientHash(ip), idemKey: idemKey.toLowerCase() });
   } catch {
-    return error(503, "RATE_LIMIT_UNAVAILABLE", "Rate limiting is unavailable.");
+    trace.rateLimit = "unavailable";
+    return fail(503, "RATE_LIMIT_UNAVAILABLE", "Rate limiting is unavailable.");
   }
   if (!admission.admit) {
+    trace.rateLimit = admission.limit;
     if (admission.limit === "unavailable") {
-      return error(503, "RATE_LIMIT_UNAVAILABLE", "Rate limiting is unavailable.");
+      return fail(503, "RATE_LIMIT_UNAVAILABLE", "Rate limiting is unavailable.");
     }
-    return error(429, "RATE_LIMITED", "Rate limit reached.", {
+    return fail(429, "RATE_LIMITED", "Rate limit reached.", {
       limit: admission.limit,
       resetsAt: admission.resetsAt,
     });
   }
+  trace.rateLimit = "admit";
 
   // 6. Routing.
   try {
     const result = await deps.run(validation.value);
-    deps.logger.log("live-check.ok");
+    trace.outcome = "OK";
     return json(200, result);
   } catch {
-    deps.logger.log("live-check.upstream-error");
-    return error(502, "UPSTREAM_ERROR", "The routing provider failed.");
+    return fail(502, "UPSTREAM_ERROR", "The routing provider failed.");
   }
 }

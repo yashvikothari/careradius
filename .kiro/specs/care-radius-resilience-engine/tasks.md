@@ -317,13 +317,13 @@ Rules that apply to every task:
     - `jest-axe` checks, keyboard operation of toggles, slider, and live check button, accessible names, live-region announcements, and a 360 px layout check
     - _Requirements: 19.1, 19.3, 19.4, 19.6_
 
-- [ ] 14. Privacy and logging
-  - [ ] 14.1 Implement the logger and wire it into the handler
+- [x] 14. Privacy and logging
+  - [x] 14.1 Implement the logger and wire it into the handler
     - Create `src/server/log.ts`: one JSON line per request with exactly `ts`, `outcome`, `anchors`, `homes`, `rateLimit` (`admit`, `client`, `global`, `unavailable`, `n/a`), `durationMs`
     - Log errors by `name` and AWS HTTP status only. A `redact` function removes coordinate-like numbers from any logged string. Never log request bodies. Add no analytics that receives coordinates
     - _Requirements: 7.2, 16.1, 16.2, 16.3, 16.4, 16.5_
 
-  - [ ]* 14.2 Write property test for log content
+  - [x] 14.2 Write property test for log content
     - **Property 23: Logs contain no coordinates**
     - Capture `console` output
     - **Validates: Requirements 16.1, 16.2, 16.3**
