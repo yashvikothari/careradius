@@ -338,40 +338,40 @@ Rules that apply to every task:
     - `headers()` output contains every required header, and `connect-src` contains only the application origin, the backend URL, and the OpenFreeMap host
     - _Requirements: 17.8, 17.9_
 
-- [ ] 16. Checkpoint - Ensure guest path and live route tests pass
+- [x] 16. Checkpoint - Ensure guest path and live route tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 17. Optional sign-in and PostgreSQL persistence (separate from the guest path)
+- [x] 17. Optional sign-in and PostgreSQL persistence (separate from the guest path)
   - This group is optional for the product. Skipping it does not affect Guest Mode or deployment. Nothing in the guest chunk graph may import it. Its code is loaded only after the user clicks "Sign in"
-  - [ ] 17.1 Implement the board codec
+  - [x] 17.1 Implement the board codec
     - Create `src/persistence/board-codec.ts` with `encodeBoard` (only `version`, `name`, and user-entered anchor and home fields) and `decodeBoard` (validates with the `validateBoardRequest` rules and returns an error on failure)
     - _Requirements: 7.4, 15.9_
 
-  - [ ] 17.2 Write property test for the saved board round trip
+  - [x] 17.2 Write property test for the saved board round trip
     - **Property 22: Saved board round trip and field whitelist**
     - **Validates: Requirements 7.4, 15.9, 20.9**
 
-  - [ ] 17.3 Initialize the Gen 3 backend and write the migration
+  - [x] 17.3 Initialize the Gen 3 backend and write the migration
     - Run `aws amplifygen3 local init --type fullstack`. The user starts `aws amplifygen3 local run` in their own terminal (long-running)
     - Create the migration with `aws amplifygen3 local migration create --description "create boards"` and write the SQL for `boards`, `board_anchors`, and `board_homes` per the design: `owner_id text not null default auth.uid()`, check constraints, indexes, RLS enabled, grants to `authenticated` only, and select, insert, update, delete policies using `(select auth.uid())`. Child inserts require a parent board owned by the caller. Cascade deletes
     - Inline only `AMPLIFY_BACKEND_URL` and `AMPLIFY_BACKEND_PUBLISHABLE_KEY` in `next.config.ts` `env`. Never expose a secret key
     - Schema changes only through `migrations/`. Apply with `local migration apply` against the local stack only
     - _Requirements: 15.3, 15.4, 15.5, 15.6, 15.10_
 
-  - [ ]* 17.4 Write the migration lint test
+  - [x] 17.4 Write the migration lint test
     - Scan `migrations/*.sql` and fail if a table lacks `enable row level security`, grants, or policies using `(select auth.uid())`, or if `using (true)` or `disable row level security` appears
     - _Requirements: 15.4, 15.5_
 
-  - [ ] 17.5 Implement auth and the board store
+  - [x] 17.5 Implement auth and the board store
     - Create `src/persistence/auth.ts` and `src/persistence/board-store.ts` using `createClient(url, publishableKey)`. List, save, load, and delete named Boards. No session restore at page load
     - Wrap calls with `retryingFetch`. On failure show "Saving is unavailable" and keep every non-persistence feature working. Show "Could not load board" for a tampered saved board and keep the current Board
     - _Requirements: 14.1, 15.2, 15.6, 15.8, 15.9, 15.10_
 
-  - [ ] 17.6 Wire the optional sign-in UI
+  - [x] 17.6 Wire the optional sign-in UI
     - Add an optional "Sign in" action, never shown as a prerequisite, and a saved-boards panel. Load `src/persistence` only through dynamic `import()` after the click. The initial page load makes no Auth or PostgreSQL request
     - _Requirements: 2.2, 2.6, 15.1, 15.2, 15.7, 15.8_
 
-  - [ ]* 17.7 Write persistence tests
+  - [x] 17.7 Write persistence tests
     - Component tests: sign-in is optional, "Saving is unavailable" appears when the backend fails, guest features keep working
     - Against the local stack: save, load, and delete a board, RLS hides another user's rows, and deleting a board removes its child rows
     - _Requirements: 2.6, 15.1, 15.2, 15.8, 15.10_

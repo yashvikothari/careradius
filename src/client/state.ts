@@ -50,7 +50,8 @@ export type BoardAction =
   | { type: "requestSucceeded"; liveData: LiveData }
   | { type: "requestFailed"; code: string }
   | { type: "returnToSample" }
-  | { type: "resetToSample" };
+  | { type: "resetToSample" }
+  | { type: "replaceBoard"; board: Board };
 
 export function initialState(): BoardState {
   return {
@@ -157,6 +158,19 @@ export function boardReducer(state: BoardState, action: BoardAction): BoardState
       return { ...state, mode: "sample", liveData: null, request: { kind: "idle" } };
     case "resetToSample":
       return initialState();
+    case "replaceBoard": {
+      const { anchors, homes } = action.board;
+      if (
+        anchors.length < LIMITS.minAnchors ||
+        anchors.length > LIMITS.maxAnchors ||
+        homes.length < LIMITS.minHomes ||
+        homes.length > LIMITS.maxHomes
+      ) {
+        return state;
+      }
+      const nextId = Math.max(anchors.length, homes.length, state.nextId) + 1;
+      return withBoard(state, action.board, [], nextId);
+    }
   }
 }
 

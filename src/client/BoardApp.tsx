@@ -9,6 +9,7 @@ import { FailoverToggles } from "./components/FailoverToggles";
 import { HomeList } from "./components/HomeList";
 import { LiveCheckButton } from "./components/LiveCheckButton";
 import { ResultsTable, STATUS_TEXT } from "./components/ResultsTable";
+import { SavedBoards } from "./components/SavedBoards";
 import { SampleBanner } from "./components/SampleBanner";
 import { StatusRegion } from "./components/StatusRegion";
 import { anchorName, homeName } from "./components/labels";
@@ -109,6 +110,11 @@ export function BoardApp() {
         running={state.request.kind === "running"}
         submittable={isSubmittable(state)}
         dispatch={rawDispatch}
+        onMessage={setLiveMessage}
+      />
+      <SavedBoards
+        board={state.board}
+        onLoadBoard={(board) => dispatch({ type: "replaceBoard", board })}
         onMessage={setLiveMessage}
       />
       {results && state.disabledIds.length > 0 && (
