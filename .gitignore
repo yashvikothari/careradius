@@ -177,3 +177,5 @@ credentials.json
 amplify_outputs.json
 
 .vitest/
+test-results/
+playwright-report/

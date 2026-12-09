@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useReducer, useState } from "react";
+import { useCallback, useEffect, useMemo, useReducer, useState } from "react";
 import { classifyBoard } from "../engine/classify";
 import { activeMatrix, boardReducer, initialState, isSubmittable, type BoardAction } from "./state";
 import { AnchorList } from "./components/AnchorList";
@@ -12,6 +12,12 @@ import { ResultsTable, STATUS_TEXT } from "./components/ResultsTable";
 import { SampleBanner } from "./components/SampleBanner";
 import { StatusRegion } from "./components/StatusRegion";
 import { anchorName, homeName } from "./components/labels";
+import { MapView } from "./map/MapView";
+import { LIMITS } from "../validation/limits";
+
+type OverlapFeature = GeoJSON.Feature<GeoJSON.Polygon | GeoJSON.MultiPolygon>;
+/** null = no live data (no overlap shown). feature null = empty intersection. */
+type OverlapResult = { feature: OverlapFeature | null } | null;
 
 export function BoardApp() {
   const [state, rawDispatch] = useReducer(boardReducer, undefined, initialState);
@@ -27,6 +33,41 @@ export function BoardApp() {
     if (!matrix) return null;
     return classifyBoard(state.board, matrix, state.buffer);
   }, [state]);
+
+  // Isolines held in memory, keyed by anchor id. Present only for live data.
+  const isolines = useMemo(() => {
+    if (state.mode !== "live" || !state.liveData) return undefined;
+    const out: Record<string, number[][][][]> = {};
+    for (const iso of state.liveData.isolines) {
+      const anchor = state.board.anchors[iso.anchorIndex];
+      if (anchor) out[anchor.id] = iso.polygons;
+    }
+    return out;
+  }, [state.mode, state.liveData, state.board.anchors]);
+
+  // Overlap is recomputed on the client from in-memory isolines (no API call).
+  // The Spatial_Engine (Turf) is loaded on demand so it stays out of the guest bundle.
+  const [overlapResult, setOverlapResult] = useState<OverlapResult>(null);
+  useEffect(() => {
+    if (!isolines) {
+      setOverlapResult(null);
+      return;
+    }
+    let cancelled = false;
+    const enabled = state.board.anchors.map((a) => a.id).filter((id) => !state.disabledIds.includes(id));
+    import("../spatial/overlap")
+      .then(({ overlapPolygon }) => {
+        if (cancelled) return;
+        const feature = overlapPolygon(new Map(Object.entries(isolines)), enabled) as OverlapFeature | null;
+        setOverlapResult({ feature });
+      })
+      .catch(() => {
+        if (!cancelled) setOverlapResult({ feature: null });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isolines, state.board.anchors, state.disabledIds]);
 
   const announcement = useMemo(() => {
     if (liveMessage) return liveMessage;
@@ -74,6 +115,21 @@ export function BoardApp() {
           </ul>
         </section>
       )}
+      <MapView
+        anchors={state.board.anchors}
+        homes={state.board.homes}
+        isolines={isolines}
+        overlap={overlapResult?.feature ?? null}
+        canAddAnchor={state.board.anchors.length < LIMITS.maxAnchors}
+        canAddHome={state.board.homes.length < LIMITS.maxHomes}
+        onAddAnchor={(lon, lat) => dispatch({ type: "addAnchor", anchor: { type: "Office", lon, lat, allowedMinutes: 30 } })}
+        onAddHome={(lon, lat) => dispatch({ type: "addHome", home: { lon, lat } })}
+        onMoveAnchor={(id, lon, lat) => dispatch({ type: "moveAnchor", id, lon, lat })}
+        onMoveHome={(id, lon, lat) => dispatch({ type: "moveHome", id, lon, lat })}
+        onRemoveAnchor={(id) => dispatch({ type: "removeAnchor", id })}
+        onRemoveHome={(id) => dispatch({ type: "removeHome", id })}
+      />
+      {overlapResult && overlapResult.feature === null && <p data-testid="no-overlap">No overlap</p>}
       <ResultsTable board={state.board} results={results} />
     </main>
   );

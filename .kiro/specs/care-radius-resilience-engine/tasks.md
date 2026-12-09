@@ -275,34 +275,34 @@ Rules that apply to every task:
     - Example tests: non-POST methods return 405, every response has `Cache-Control: no-store`, DynamoDB failure denies with no Location call, limit fields in a body are rejected as unknown, validation failures make no AWS call
     - **Validates: Requirements 11.7, 12.7, 13.1, 13.3, 13.4, 17.11**
 
-- [ ] 12. Map, isolines, and overlap
-  - [ ] 12.1 Implement the Spatial_Engine
+- [x] 12. Map, isolines, and overlap
+  - [x] 12.1 Implement the Spatial_Engine
     - Create `src/spatial/overlap.ts`: union each enabled anchor's polygons, intersect all with Turf (`@turf/turf`), return `null` when empty
     - Loaded only with dynamic `import()`
     - _Requirements: 5.4, 5.5, 5.6_
 
-  - [ ]* 12.2 Write property test for overlap
+  - [x] 12.2 Write property test for overlap
     - **Property 12: Overlap is contained in every enabled isoline and grows when anchors are removed**
     - Use generated convex polygons and an area tolerance
     - **Validates: Requirements 5.4, 5.6**
 
-  - [ ] 12.3 Implement `MapView`
+  - [x] 12.3 Implement `MapView`
     - Create `src/client/map/` with MapLibre GL JS, the OpenFreeMap basemap (`NEXT_PUBLIC_BASEMAP_STYLE_URL`, default OpenFreeMap Liberty, host `tiles.openfreemap.org`), click to add, drag to move, and remove for anchors and homes
     - Separate layers for each anchor isoline and the overlap polygon, each with a show or hide control. Basemap loads make no AWS call
     - Add a MapLibre `AttributionControl` with `compact: false` and a custom attribution "OpenFreeMap © OpenMapTiles Data from OpenStreetMap" with links to OpenFreeMap, OpenMapTiles, and OpenStreetMap. Never remove it, hide it with CSS, or collapse it by default at any width from 360 px
     - _Requirements: 3.1, 3.2, 3.7, 3.8, 5.7_
 
-  - [ ] 12.4 Wire map, isolines, and overlap into `BoardApp`
+  - [x] 12.4 Wire map, isolines, and overlap into `BoardApp`
     - Render `MapView` in `BoardApp`. On live data, dynamically import the Spatial_Engine and compute the overlap from isolines in memory. Toggling an anchor recomputes overlap on the client with no API call
     - Show "No overlap" for an empty intersection while still showing every home's status
     - _Requirements: 4.5, 4.6, 5.4, 5.5, 5.6, 5.7_
 
-  - [ ]* 12.6 Write basemap attribution tests
+  - [x] 12.6 Write basemap attribution tests
     - Mount `MapView` at widths of 360 px and 1280 px (MapLibre mocked where needed) and assert the attribution control is present, not compact, not collapsed, and shows "OpenFreeMap", "OpenMapTiles", and "OpenStreetMap" with links to their sites
     - Playwright check at 360 px confirms the attribution text is visible without any click
     - _Requirements: 3.7, 3.8_
 
-  - [ ]* 12.5 Write map and overlap UI tests
+  - [x] 12.5 Write map and overlap UI tests
     - "No overlap" with statuses still shown, layers toggle independently, and no `fetch` call on anchor toggle
     - _Requirements: 5.5, 5.6, 5.7_
 

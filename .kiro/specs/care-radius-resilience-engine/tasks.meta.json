@@ -761,6 +761,16 @@
         "executionId": "7e1ef075-1da8-4a95-b2a5-f1748b743bdb",
         "chatSessionId": "sess_bce86793-e82a-44ed-a778-3b114f19167a",
         "timestamp": 1796751816538
+      },
+      {
+        "executionId": "e147a742-2825-42a7-8b7b-8bfd317330bd",
+        "chatSessionId": "sess_73c1b27a-63e4-4986-a0e9-23098d822426",
+        "timestamp": 1796802157872
+      },
+      {
+        "executionId": "e147a742-2825-42a7-8b7b-8bfd317330bd",
+        "chatSessionId": "sess_73c1b27a-63e4-4986-a0e9-23098d822426",
+        "timestamp": 1796802258150
       }
     ],
     "12.3 Implement `MapView`": [
@@ -768,6 +778,16 @@
         "executionId": "7e1ef075-1da8-4a95-b2a5-f1748b743bdb",
         "chatSessionId": "sess_bce86793-e82a-44ed-a778-3b114f19167a",
         "timestamp": 1796751816635
+      },
+      {
+        "executionId": "e147a742-2825-42a7-8b7b-8bfd317330bd",
+        "chatSessionId": "sess_73c1b27a-63e4-4986-a0e9-23098d822426",
+        "timestamp": 1796802158232
+      },
+      {
+        "executionId": "e147a742-2825-42a7-8b7b-8bfd317330bd",
+        "chatSessionId": "sess_73c1b27a-63e4-4986-a0e9-23098d822426",
+        "timestamp": 1796802259322
       }
     ],
     "12.4 Wire map, isolines, and overlap into `BoardApp`": [
@@ -775,6 +795,16 @@
         "executionId": "7e1ef075-1da8-4a95-b2a5-f1748b743bdb",
         "chatSessionId": "sess_bce86793-e82a-44ed-a778-3b114f19167a",
         "timestamp": 1796751816735
+      },
+      {
+        "executionId": "e147a742-2825-42a7-8b7b-8bfd317330bd",
+        "chatSessionId": "sess_73c1b27a-63e4-4986-a0e9-23098d822426",
+        "timestamp": 1796802260792
+      },
+      {
+        "executionId": "e147a742-2825-42a7-8b7b-8bfd317330bd",
+        "chatSessionId": "sess_73c1b27a-63e4-4986-a0e9-23098d822426",
+        "timestamp": 1796802670167
       }
     ],
     "13.1 Implement keyboard, ARIA, contrast, and responsive layout": [
@@ -927,6 +957,49 @@
         "executionId": "34afab0e-176a-4e41-a0f7-9079ac69bcd7",
         "chatSessionId": "sess_cfa00f4c-c3de-48c0-bf14-804301c51966",
         "timestamp": 1796754037012
+      }
+    ],
+    "12.2 Write property test for overlap": [
+      {
+        "executionId": "e147a742-2825-42a7-8b7b-8bfd317330bd",
+        "chatSessionId": "sess_73c1b27a-63e4-4986-a0e9-23098d822426",
+        "timestamp": 1796802259513
+      },
+      {
+        "executionId": "e147a742-2825-42a7-8b7b-8bfd317330bd",
+        "chatSessionId": "sess_73c1b27a-63e4-4986-a0e9-23098d822426",
+        "timestamp": 1796802669974
+      }
+    ],
+    "12.6 Write basemap attribution tests": [
+      {
+        "executionId": "e147a742-2825-42a7-8b7b-8bfd317330bd",
+        "chatSessionId": "sess_73c1b27a-63e4-4986-a0e9-23098d822426",
+        "timestamp": 1796802260936
+      },
+      {
+        "executionId": "e147a742-2825-42a7-8b7b-8bfd317330bd",
+        "chatSessionId": "sess_73c1b27a-63e4-4986-a0e9-23098d822426",
+        "timestamp": 1796802774936
+      }
+    ],
+    "12.5 Write map and overlap UI tests": [
+      {
+        "executionId": "e147a742-2825-42a7-8b7b-8bfd317330bd",
+        "chatSessionId": "sess_73c1b27a-63e4-4986-a0e9-23098d822426",
+        "timestamp": 1796802670685
+      },
+      {
+        "executionId": "e147a742-2825-42a7-8b7b-8bfd317330bd",
+        "chatSessionId": "sess_73c1b27a-63e4-4986-a0e9-23098d822426",
+        "timestamp": 1796802747229
+      }
+    ],
+    "12. Map, isolines, and overlap": [
+      {
+        "executionId": "e147a742-2825-42a7-8b7b-8bfd317330bd",
+        "chatSessionId": "sess_73c1b27a-63e4-4986-a0e9-23098d822426",
+        "timestamp": 1796802775092
       }
     ]
   }
