@@ -85,6 +85,12 @@ export function MapView(props: MapViewProps) {
       if (cancelled || !containerRef.current) return;
       const Ctor = ml.Map ?? (ml as MlCompat).default.Map;
       const Attr = ml.AttributionControl ?? (ml as MlCompat).default.AttributionControl;
+      try {
+        const setWorkerUrl = ml.setWorkerUrl ?? (ml as MlCompat).default?.setWorkerUrl;
+        setWorkerUrl?.("/maplibre/maplibre-gl-worker.mjs");
+      } catch {
+        // Test mocks of maplibre-gl may omit setWorkerUrl.
+      }
       map = new Ctor({
         container: containerRef.current,
         style: propsRef.current.styleUrl ?? basemapStyleUrl(),

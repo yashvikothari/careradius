@@ -846,6 +846,16 @@
         "executionId": "7e1ef075-1da8-4a95-b2a5-f1748b743bdb",
         "chatSessionId": "sess_bce86793-e82a-44ed-a778-3b114f19167a",
         "timestamp": 1796751817004
+      },
+      {
+        "executionId": "573b19de-b0eb-4887-8eef-882f4e271097",
+        "chatSessionId": "sess_6a4ef58d-c24c-4ec0-a8fd-41e61ee681b0",
+        "timestamp": 1796807534798
+      },
+      {
+        "executionId": "573b19de-b0eb-4887-8eef-882f4e271097",
+        "chatSessionId": "sess_6a4ef58d-c24c-4ec0-a8fd-41e61ee681b0",
+        "timestamp": 1796807632513
       }
     ],
     "16. Checkpoint - Ensure guest path and live route tests pass": [
@@ -1058,6 +1068,25 @@
         "executionId": "aaf76c0c-fe39-450d-bc44-05d9368dc2b5",
         "chatSessionId": "sess_3602b37c-9607-4f79-9d42-7c81c26b6cb5",
         "timestamp": 1796807031678
+      }
+    ],
+    "15.2 Write header tests": [
+      {
+        "executionId": "573b19de-b0eb-4887-8eef-882f4e271097",
+        "chatSessionId": "sess_6a4ef58d-c24c-4ec0-a8fd-41e61ee681b0",
+        "timestamp": 1796807632800
+      },
+      {
+        "executionId": "573b19de-b0eb-4887-8eef-882f4e271097",
+        "chatSessionId": "sess_6a4ef58d-c24c-4ec0-a8fd-41e61ee681b0",
+        "timestamp": 1796807710710
+      }
+    ],
+    "15. Security headers": [
+      {
+        "executionId": "573b19de-b0eb-4887-8eef-882f4e271097",
+        "chatSessionId": "sess_6a4ef58d-c24c-4ec0-a8fd-41e61ee681b0",
+        "timestamp": 1796807710872
       }
     ]
   }

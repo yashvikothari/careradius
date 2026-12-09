@@ -328,13 +328,13 @@ Rules that apply to every task:
     - Capture `console` output
     - **Validates: Requirements 16.1, 16.2, 16.3**
 
-- [ ] 15. Security headers
-  - [ ] 15.1 Implement headers in `next.config.ts`
+- [x] 15. Security headers
+  - [x] 15.1 Implement headers in `next.config.ts`
     - `async headers()` for all routes: `Content-Security-Policy` (per design outline, `connect-src` limited to `'self'`, the backend URL only when the backend is enabled, and the OpenFreeMap host `tiles.openfreemap.org`), `Strict-Transport-Security: max-age=63072000; includeSubDomains`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` with `frame-ancestors 'none'`, `Referrer-Policy: strict-origin-when-cross-origin`
     - Inline only non-sensitive build-time values through `NEXT_PUBLIC_*`
     - _Requirements: 17.7, 17.8, 17.9_
 
-  - [ ]* 15.2 Write header tests
+  - [x] 15.2 Write header tests
     - `headers()` output contains every required header, and `connect-src` contains only the application origin, the backend URL, and the OpenFreeMap host
     - _Requirements: 17.8, 17.9_
 
@@ -347,7 +347,7 @@ Rules that apply to every task:
     - Create `src/persistence/board-codec.ts` with `encodeBoard` (only `version`, `name`, and user-entered anchor and home fields) and `decodeBoard` (validates with the `validateBoardRequest` rules and returns an error on failure)
     - _Requirements: 7.4, 15.9_
 
-  - [ ]* 17.2 Write property test for the saved board round trip
+  - [ ] 17.2 Write property test for the saved board round trip
     - **Property 22: Saved board round trip and field whitelist**
     - **Validates: Requirements 7.4, 15.9, 20.9**
 
