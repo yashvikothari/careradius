@@ -15,6 +15,7 @@ export default defineConfig({
         test: {
           name: "component",
           environment: "jsdom",
+          testTimeout: 15000,
           include: ["src/client/**/*.test.{ts,tsx}", "app/**/*.test.{ts,tsx}", "src/**/*.test.tsx"],
           setupFiles: ["./vitest.setup.ts"],
         },

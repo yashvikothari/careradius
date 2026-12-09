@@ -1,0 +1,157 @@
+/* Colours below meet WCAG 2.2 AA (4.5:1 text, 3:1 non-text) on their backgrounds. */
+:root {
+  --fg: #1a1a1a;
+  --bg: #ffffff;
+  --link: #0b4fa8;
+  --focus: #0b4fa8;
+  --border: #6b6b6b;
+  --resilient-fg: #0b5d27;
+  --resilient-bg: #e6f4ea;
+  --fragile-fg: #7a4100;
+  --fragile-bg: #fff3d6;
+  --outside-fg: #a30018;
+  --outside-bg: #fde8ea;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  color: var(--fg);
+  background: var(--bg);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
+}
+
+main {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 0.75rem;
+}
+
+a {
+  color: var(--link);
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  min-height: 2.75rem;
+  max-width: 100%;
+}
+
+input[type="checkbox"] {
+  width: 1.5rem;
+  height: 1.5rem;
+  min-height: 0;
+  margin-right: 0.5rem;
+  vertical-align: middle;
+}
+
+input[type="range"] {
+  display: block;
+  width: 100%;
+}
+
+fieldset label {
+  display: block;
+  padding: 0.5rem 0;
+}
+
+section ul {
+  padding-left: 0;
+  list-style: none;
+}
+
+section li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: end;
+  margin-bottom: 0.75rem;
+}
+
+label {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+fieldset label {
+  flex-direction: row;
+  align-items: center;
+}
+
+.table-scroll {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+th,
+td {
+  border: 1px solid var(--border);
+  padding: 0.4rem 0.5rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+td ul {
+  margin: 0;
+  padding-left: 1rem;
+  list-style: disc;
+  display: block;
+}
+
+td li {
+  display: list-item;
+  margin: 0;
+}
+
+.status {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border-radius: 0.25rem;
+  border: 2px solid currentColor;
+  font-weight: 600;
+}
+
+.status--resilient {
+  color: var(--resilient-fg);
+  background: var(--resilient-bg);
+}
+
+.status--fragile {
+  color: var(--fragile-fg);
+  background: var(--fragile-bg);
+}
+
+.status--outside_limits {
+  color: var(--outside-fg);
+  background: var(--outside-bg);
+}
+
+.map-view__map {
+  max-width: 100%;
+}
+
+@media (max-width: 480px) {
+  h1 {
+    font-size: 1.5rem;
+  }
+  button {
+    width: 100%;
+  }
+}

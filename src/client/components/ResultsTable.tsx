@@ -39,6 +39,7 @@ export function ResultsTable({ board, results }: Props) {
     return <p>No results yet. Run the live route check for this Board.</p>;
   }
   return (
+    <div className="table-scroll" role="region" aria-label="Resilience results table" tabIndex={0}>
     <table>
       <caption>Resilience by home</caption>
       <thead>
@@ -58,8 +59,10 @@ export function ResultsTable({ board, results }: Props) {
             <tr key={home.id}>
               <th scope="row">{homeName(board.homes, home.id)}</th>
               <td>
-                <span aria-hidden="true">{STATUS_ICON[r.status]} </span>
-                {STATUS_TEXT[r.status]}
+                <span className={`status status--${r.status.toLowerCase()}`}>
+                  <span aria-hidden="true">{STATUS_ICON[r.status]} </span>
+                  {STATUS_TEXT[r.status]}
+                </span>
               </td>
               <td>
                 <ul>
@@ -98,5 +101,6 @@ export function ResultsTable({ board, results }: Props) {
         })}
       </tbody>
     </table>
+    </div>
   );
 }

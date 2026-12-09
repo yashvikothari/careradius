@@ -23,10 +23,24 @@ export function BoardApp() {
   const [state, rawDispatch] = useReducer(boardReducer, undefined, initialState);
   const [liveMessage, setLiveMessage] = useState("");
   // User edits, toggles, and slider moves replace any earlier live-check message.
+  const [changeNote, setChangeNote] = useState("");
   const dispatch = useCallback((action: BoardAction) => {
     setLiveMessage("");
+    setChangeNote("");
     rawDispatch(action);
   }, []);
+  // Toggles and slider announce what changed plus the resulting statuses.
+  const dispatchControl = useCallback(
+    (action: BoardAction) => {
+      dispatch(action);
+      if (action.type === "setBuffer") {
+        setChangeNote(`Delay buffer set to ${action.buffer} minutes.`);
+      } else if (action.type === "toggleDisabled") {
+        setChangeNote(`Toggled ${anchorName(state.board.anchors, action.id)}.`);
+      }
+    },
+    [dispatch, state.board.anchors],
+  );
 
   const results = useMemo(() => {
     const matrix = activeMatrix(state);
@@ -73,11 +87,12 @@ export function BoardApp() {
     if (liveMessage) return liveMessage;
     if (state.notice) return state.notice;
     if (!results) return "";
-    return state.board.homes
+    const summary = state.board.homes
       .filter((h) => results[h.id])
       .map((h) => `${homeName(state.board.homes, h.id)}: ${STATUS_TEXT[results[h.id].status]}`)
       .join(". ");
-  }, [liveMessage, state.notice, state.board, results]);
+    return changeNote ? `${changeNote} ${summary}` : summary;
+  }, [liveMessage, state.notice, state.board, results, changeNote]);
 
   return (
     <main>
@@ -87,8 +102,8 @@ export function BoardApp() {
       {state.notice && <p role="note">{state.notice}</p>}
       <AnchorList anchors={state.board.anchors} dispatch={dispatch} />
       <HomeList homes={state.board.homes} dispatch={dispatch} />
-      <FailoverToggles anchors={state.board.anchors} disabledIds={state.disabledIds} dispatch={dispatch} />
-      <DelaySlider buffer={state.buffer} dispatch={dispatch} />
+      <FailoverToggles anchors={state.board.anchors} disabledIds={state.disabledIds} dispatch={dispatchControl} />
+      <DelaySlider buffer={state.buffer} dispatch={dispatchControl} />
       <LiveCheckButton
         board={state.board}
         running={state.request.kind === "running"}

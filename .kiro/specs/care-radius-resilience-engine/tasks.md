@@ -306,14 +306,14 @@ Rules that apply to every task:
     - "No overlap" with statuses still shown, layers toggle independently, and no `fetch` call on anchor toggle
     - _Requirements: 5.5, 5.6, 5.7_
 
-- [ ] 13. Accessibility
-  - [ ] 13.1 Implement keyboard, ARIA, contrast, and responsive layout
+- [x] 13. Accessibility
+  - [x] 13.1 Implement keyboard, ARIA, contrast, and responsive layout
     - Every control (failover toggles, slider, "Run Live Route Check") operable by keyboard, with accessible names and exposed state
     - Announce status changes from toggles and the slider in the `aria-live="polite"` `StatusRegion`
     - Status colours meet WCAG 2.2 AA contrast and are paired with text and icon. Layout works from 360 px width. The table view carries the same information as the map
     - _Requirements: 8.9, 19.1, 19.2, 19.3, 19.4, 19.5, 19.6, 19.7_
 
-  - [ ]* 13.2 Write accessibility tests
+  - [x] 13.2 Write accessibility tests
     - `jest-axe` checks, keyboard operation of toggles, slider, and live check button, accessible names, live-region announcements, and a 360 px layout check
     - _Requirements: 19.1, 19.3, 19.4, 19.6_
 
