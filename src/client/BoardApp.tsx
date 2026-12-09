@@ -8,13 +8,16 @@ import { DelaySlider } from "./components/DelaySlider";
 import { FailoverToggles } from "./components/FailoverToggles";
 import { HomeList } from "./components/HomeList";
 import { LiveCheckButton } from "./components/LiveCheckButton";
-import { ResultsTable, STATUS_TEXT } from "./components/ResultsTable";
+import { ResultsTable, STATUS_ICON, STATUS_TEXT } from "./components/ResultsTable";
 import { SavedBoards } from "./components/SavedBoards";
 import { SampleBanner } from "./components/SampleBanner";
 import { StatusRegion } from "./components/StatusRegion";
 import { anchorName, homeName } from "./components/labels";
 import { MapView } from "./map/MapView";
 import { LIMITS } from "../validation/limits";
+import type { Status } from "../engine/types";
+
+const SUMMARY_ORDER: Status[] = ["Resilient", "Fragile", "Outside_Limits"];
 
 type OverlapFeature = GeoJSON.Feature<GeoJSON.Polygon | GeoJSON.MultiPolygon>;
 /** null = no live data (no overlap shown). feature null = empty intersection. */
@@ -95,63 +98,104 @@ export function BoardApp() {
     return changeNote ? `${changeNote} ${summary}` : summary;
   }, [liveMessage, state.notice, state.board, results, changeNote]);
 
+  const counts = useMemo(() => {
+    const c: Record<Status, number> = { Resilient: 0, Fragile: 0, Outside_Limits: 0 };
+    if (!results) return null;
+    for (const h of state.board.homes) {
+      const r = results[h.id];
+      if (r) c[r.status] += 1;
+    }
+    return c;
+  }, [results, state.board.homes]);
+
+  const live = state.mode === "live";
+
   return (
     <main>
-      <h1>Care Radius</h1>
+      <header className="app-header">
+        <div>
+          <h1>Care Radius</h1>
+          <p className="app-subtitle">
+            Checks whether each home stays reachable when a caregiver drops out or traffic adds delay.
+          </p>
+        </div>
+        <p className={`mode-pill mode-pill--${live ? "live" : "sample"}`} data-testid="mode-pill">
+          {live ? "Live Mode (Amazon Location Geo-Routes)" : "Sample Mode (0 AWS calls)"}
+        </p>
+      </header>
       {state.mode === "sample" && state.isSample && <SampleBanner />}
       <StatusRegion message={announcement} />
       {state.notice && <p role="note">{state.notice}</p>}
-      <AnchorList anchors={state.board.anchors} dispatch={dispatch} />
-      <HomeList homes={state.board.homes} dispatch={dispatch} />
-      <FailoverToggles anchors={state.board.anchors} disabledIds={state.disabledIds} dispatch={dispatchControl} />
-      <DelaySlider buffer={state.buffer} dispatch={dispatchControl} />
-      <LiveCheckButton
-        board={state.board}
-        running={state.request.kind === "running"}
-        submittable={isSubmittable(state)}
-        dispatch={rawDispatch}
-        onMessage={setLiveMessage}
-      />
-      <SavedBoards
-        board={state.board}
-        onLoadBoard={(board) => dispatch({ type: "replaceBoard", board })}
-        onMessage={setLiveMessage}
-      />
-      {results && state.disabledIds.length > 0 && (
-        <section aria-labelledby="scenario-heading">
-          <h2 id="scenario-heading">Failover scenarios</h2>
-          <ul>
-            {state.board.homes.flatMap((h) =>
-              state.disabledIds.map((id) => {
-                const s = results[h.id]?.scenarios.find((sc) => sc.disabledAnchorId === id);
-                if (!s) return null;
-                return (
-                  <li key={`${h.id}-${id}`}>
-                    {homeName(state.board.homes, h.id)} without {anchorName(state.board.anchors, id)}:{" "}
-                    {s.passes ? "still within limits" : "fails"}
-                  </li>
-                );
-              }),
-            )}
-          </ul>
-        </section>
+      {counts && (
+        <ul className="summary" aria-label="Status summary">
+          {SUMMARY_ORDER.map((s) => (
+            <li key={s} className={`summary__item summary__item--${s.toLowerCase()}`}>
+              <span>
+                <span aria-hidden="true">{STATUS_ICON[s]} </span>
+                {STATUS_TEXT[s]}
+              </span>
+              <span className="summary__count">{counts[s]}</span>
+            </li>
+          ))}
+        </ul>
       )}
-      <MapView
-        anchors={state.board.anchors}
-        homes={state.board.homes}
-        isolines={isolines}
-        overlap={overlapResult?.feature ?? null}
-        canAddAnchor={state.board.anchors.length < LIMITS.maxAnchors}
-        canAddHome={state.board.homes.length < LIMITS.maxHomes}
-        onAddAnchor={(lon, lat) => dispatch({ type: "addAnchor", anchor: { type: "Office", lon, lat, allowedMinutes: 30 } })}
-        onAddHome={(lon, lat) => dispatch({ type: "addHome", home: { lon, lat } })}
-        onMoveAnchor={(id, lon, lat) => dispatch({ type: "moveAnchor", id, lon, lat })}
-        onMoveHome={(id, lon, lat) => dispatch({ type: "moveHome", id, lon, lat })}
-        onRemoveAnchor={(id) => dispatch({ type: "removeAnchor", id })}
-        onRemoveHome={(id) => dispatch({ type: "removeHome", id })}
-      />
-      {overlapResult && overlapResult.feature === null && <p data-testid="no-overlap">No overlap</p>}
-      <ResultsTable board={state.board} results={results} />
+      <div className="workspace">
+        <div className="workspace__primary">
+          <LiveCheckButton
+            board={state.board}
+            running={state.request.kind === "running"}
+            submittable={isSubmittable(state)}
+            dispatch={rawDispatch}
+            onMessage={setLiveMessage}
+          />
+          <MapView
+            anchors={state.board.anchors}
+            homes={state.board.homes}
+            isolines={isolines}
+            overlap={overlapResult?.feature ?? null}
+            canAddAnchor={state.board.anchors.length < LIMITS.maxAnchors}
+            canAddHome={state.board.homes.length < LIMITS.maxHomes}
+            onAddAnchor={(lon, lat) => dispatch({ type: "addAnchor", anchor: { type: "Office", lon, lat, allowedMinutes: 30 } })}
+            onAddHome={(lon, lat) => dispatch({ type: "addHome", home: { lon, lat } })}
+            onMoveAnchor={(id, lon, lat) => dispatch({ type: "moveAnchor", id, lon, lat })}
+            onMoveHome={(id, lon, lat) => dispatch({ type: "moveHome", id, lon, lat })}
+            onRemoveAnchor={(id) => dispatch({ type: "removeAnchor", id })}
+            onRemoveHome={(id) => dispatch({ type: "removeHome", id })}
+          />
+          {overlapResult && overlapResult.feature === null && <p data-testid="no-overlap">No overlap</p>}
+          <ResultsTable board={state.board} results={results} />
+          {results && state.disabledIds.length > 0 && (
+            <section aria-labelledby="scenario-heading" className="card">
+              <h2 id="scenario-heading">Failover scenarios</h2>
+              <ul>
+                {state.board.homes.flatMap((h) =>
+                  state.disabledIds.map((id) => {
+                    const s = results[h.id]?.scenarios.find((sc) => sc.disabledAnchorId === id);
+                    if (!s) return null;
+                    return (
+                      <li key={`${h.id}-${id}`}>
+                        {homeName(state.board.homes, h.id)} without {anchorName(state.board.anchors, id)}:{" "}
+                        {s.passes ? "still within limits" : "fails"}
+                      </li>
+                    );
+                  }),
+                )}
+              </ul>
+            </section>
+          )}
+        </div>
+        <div className="workspace__secondary">
+          <FailoverToggles anchors={state.board.anchors} disabledIds={state.disabledIds} dispatch={dispatchControl} />
+          <DelaySlider buffer={state.buffer} dispatch={dispatchControl} />
+          <AnchorList anchors={state.board.anchors} dispatch={dispatch} />
+          <HomeList homes={state.board.homes} dispatch={dispatch} />
+          <SavedBoards
+            board={state.board}
+            onLoadBoard={(board) => dispatch({ type: "replaceBoard", board })}
+            onMessage={setLiveMessage}
+          />
+        </div>
+      </div>
     </main>
   );
 }

@@ -39,16 +39,39 @@ type MlCompat = typeof import("maplibre-gl") & { default: typeof import("maplibr
 
 const COLORS = ["#d94801", "#2171b5", "#238b45", "#6a51a3", "#cb181d"];
 
+/** Ahmedabad, where the sample board lives. */
+export const DEFAULT_CENTER: [number, number] = [72.5714, 23.0225];
+export const DEFAULT_ZOOM = 11;
+export const FIT_MAX_ZOOM = 13;
+
+/** [[west, south], [east, north]] around every pin, or null when the board is empty. */
+export function boardBounds(anchors: Anchor[], homes: Home[]): [[number, number], [number, number]] | null {
+  const pts = [...anchors, ...homes];
+  if (pts.length === 0) return null;
+  let w = Infinity;
+  let s = Infinity;
+  let e = -Infinity;
+  let n = -Infinity;
+  for (const p of pts) {
+    w = Math.min(w, p.lon);
+    e = Math.max(e, p.lon);
+    s = Math.min(s, p.lat);
+    n = Math.max(n, p.lat);
+  }
+  return [
+    [w, s],
+    [e, n],
+  ];
+}
+
 function markerElement(kind: "anchor" | "home", label: string, onSelect: () => void, onRemove: () => void) {
   const el = document.createElement("button");
   el.type = "button";
   el.setAttribute("aria-label", `${label}. Press Delete to remove.`);
   el.dataset.kind = kind;
+  el.title = label;
+  el.className = `map-marker map-marker--${kind}`;
   el.textContent = kind === "anchor" ? "A" : "H";
-  el.style.cssText =
-    "width:28px;height:28px;border-radius:" +
-    (kind === "anchor" ? "4px" : "50%") +
-    ";border:2px solid #fff;background:#1f2937;color:#fff;font:600 12px sans-serif;cursor:grab;";
   el.addEventListener("click", (e) => {
     e.stopPropagation();
     onSelect();
@@ -75,6 +98,7 @@ export function MapView(props: MapViewProps) {
   addModeRef.current = addMode;
   const [selected, setSelected] = useState<Selection>(null);
   const [hidden, setHidden] = useState<Record<string, boolean>>({});
+  const [unavailable, setUnavailable] = useState(false);
 
   // Create the map once. MapLibre is loaded in the browser only.
   useEffect(() => {
@@ -91,13 +115,19 @@ export function MapView(props: MapViewProps) {
       } catch {
         // Test mocks of maplibre-gl may omit setWorkerUrl.
       }
-      map = new Ctor({
-        container: containerRef.current,
-        style: propsRef.current.styleUrl ?? basemapStyleUrl(),
-        center: [77.59, 12.97],
-        zoom: 10,
-        attributionControl: false,
-      });
+      try {
+        map = new Ctor({
+          container: containerRef.current,
+          style: propsRef.current.styleUrl ?? basemapStyleUrl(),
+          center: DEFAULT_CENTER,
+          zoom: DEFAULT_ZOOM,
+          attributionControl: false,
+        });
+      } catch {
+        // No WebGL2 (old browser, jsdom). Everything outside the map keeps working.
+        if (!cancelled) setUnavailable(true);
+        return;
+      }
       // Always expanded (compact: false). Never removed, hidden, or collapsed.
       map.addControl(new Attr(buildAttributionOptions()), "bottom-right");
       map.on("click", (e: { lngLat: { lng: number; lat: number } }) => {
@@ -121,6 +151,23 @@ export function MapView(props: MapViewProps) {
       setReady(false);
     };
   }, []);
+
+  // Fit the view to every pin once, when the map first loads.
+  const fittedRef = useRef(false);
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !ready || fittedRef.current) return;
+    const bounds = boardBounds(props.anchors, props.homes);
+    if (!bounds) return;
+    fittedRef.current = true;
+    if (typeof map.fitBounds === "function") {
+      try {
+        map.fitBounds(bounds, { padding: 48, maxZoom: FIT_MAX_ZOOM, duration: 0 });
+      } catch {
+        // A zero-size container (tests, hidden tab) can make fitBounds fail. The default view stays.
+      }
+    }
+  }, [ready, props.anchors, props.homes]);
 
   // Sync markers (anchors and homes).
   useEffect(() => {
@@ -249,6 +296,14 @@ export function MapView(props: MapViewProps) {
           Remove selected
         </button>
       </div>
+      <ul className="map-view__legend" aria-label="Map legend">
+        <li>
+          <span className="map-view__swatch map-view__swatch--anchor" aria-hidden="true" /> A: Anchor
+        </li>
+        <li>
+          <span className="map-view__swatch map-view__swatch--home" aria-hidden="true" /> H: Home
+        </li>
+      </ul>
       {layerControls.length > 0 && (
         <fieldset className="map-view__layers">
           <legend>Map layers</legend>
@@ -264,7 +319,12 @@ export function MapView(props: MapViewProps) {
           ))}
         </fieldset>
       )}
-      <div ref={containerRef} className="map-view__map" style={{ width: "100%", minWidth: 0, height: 420 }} data-testid="map-container" />
+      {unavailable && (
+        <p className="map-view__unavailable">
+          The map cannot be shown in this browser because WebGL2 is not available. Results and editing still work.
+        </p>
+      )}
+      <div ref={containerRef} className="map-view__map" style={{ width: "100%", minWidth: 0 }} data-testid="map-container" />
     </div>
   );
 }

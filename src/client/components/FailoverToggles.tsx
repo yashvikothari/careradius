@@ -16,7 +16,7 @@ interface Props {
 export function FailoverToggles({ anchors, disabledIds, dispatch }: Props) {
   const critical = anchors.filter((a) => isCritical(a.type));
   return (
-    <fieldset>
+    <fieldset className="card">
       <legend>Failover: turn an anchor off</legend>
       {critical.length === 0 && <p>No Caregiver or Hospital anchors to toggle.</p>}
       {critical.map((a) => {

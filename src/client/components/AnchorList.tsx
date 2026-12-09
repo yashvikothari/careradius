@@ -16,13 +16,13 @@ export function AnchorList({ anchors, dispatch }: Props) {
   const atMax = anchors.length >= LIMITS.maxAnchors;
   const atMin = anchors.length <= LIMITS.minAnchors;
   return (
-    <section aria-labelledby="anchors-heading">
+    <section aria-labelledby="anchors-heading" className="card">
       <h2 id="anchors-heading">Anchors</h2>
-      <ul>
+      <ul className="editor-list">
         {anchors.map((a) => {
           const name = anchorName(anchors, a.id);
           return (
-            <li key={a.id}>
+            <li key={a.id} className="editor-row">
               <label>
                 Type
                 <select
@@ -69,7 +69,7 @@ export function AnchorList({ anchors, dispatch }: Props) {
                 integer
                 onCommit={(allowedMinutes) => dispatch({ type: "editAnchor", id: a.id, patch: { allowedMinutes } })}
               />
-              <p>{directionRuleText(a.type)}</p>
+              <p className="editor-row__note">{directionRuleText(a.type)}</p>
               <button
                 type="button"
                 disabled={atMin}

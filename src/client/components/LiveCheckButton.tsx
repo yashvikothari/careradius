@@ -113,14 +113,22 @@ export function LiveCheckButton({ board, running, submittable, dispatch, onMessa
   }
 
   return (
-    <section aria-labelledby="live-heading">
-      <h2 id="live-heading">Live route check</h2>
-      <p>{PRIVACY_NOTICE}</p>
-      <button type="button" onClick={run} disabled={running || !submittable} aria-busy={running}>
+    <section aria-labelledby="live-heading" className="card live-bar">
+      <div className="live-bar__text">
+        <h2 id="live-heading">Live route check</h2>
+        <p>{PRIVACY_NOTICE}</p>
+      </div>
+      <button
+        type="button"
+        className="btn--primary live-bar__cta"
+        onClick={run}
+        disabled={running || !submittable}
+        aria-busy={running}
+      >
         Run Live Route Check
       </button>
       {running && (
-        <p>
+        <p className="live-bar__progress">
           <progress aria-label="Live route check in progress" />{" "}
           {retry !== null ? retryMessage(retry) : "Checking routes..."}
         </p>

@@ -16,13 +16,13 @@ export function HomeList({ homes, dispatch }: Props) {
   const atMax = homes.length >= LIMITS.maxHomes;
   const atMin = homes.length <= LIMITS.minHomes;
   return (
-    <section aria-labelledby="homes-heading">
+    <section aria-labelledby="homes-heading" className="card">
       <h2 id="homes-heading">Homes</h2>
-      <ul>
+      <ul className="editor-list">
         {homes.map((h) => {
           const name = homeName(homes, h.id);
           return (
-            <li key={h.id}>
+            <li key={h.id} className="editor-row">
               <label>
                 Label
                 <input

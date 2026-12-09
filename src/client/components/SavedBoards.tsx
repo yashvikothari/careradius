@@ -26,7 +26,7 @@ export function SavedBoards(props: PanelProps) {
   const Panel = open ? getPanel() : null;
 
   return (
-    <section aria-labelledby="saved-heading">
+    <section aria-labelledby="saved-heading" className="card card--subtle">
       <h2 id="saved-heading">Saved boards</h2>
       <p>Optional. You can use everything else without signing in.</p>
       <button type="button" aria-expanded={open} aria-controls="saved-panel" onClick={() => setOpen((o) => !o)}>

@@ -10,7 +10,7 @@ interface Props {
 
 export function DelaySlider({ buffer, dispatch }: Props) {
   return (
-    <div>
+    <div className="card">
       <label htmlFor="delay-slider">Delay buffer: {buffer} min</label>
       <input
         id="delay-slider"
