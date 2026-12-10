@@ -376,7 +376,7 @@ Rules that apply to every task:
     - Against the local stack: save, load, and delete a board, RLS hides another user's rows, and deleting a board removes its child rows
     - _Requirements: 2.6, 15.1, 15.2, 15.8, 15.10_
 
-- [ ] 18. Amplify deploy to preview
+- [x] 18. Amplify deploy to preview
   - Order is role first. Do not run any AWS-changing command in this task without the stated approval. Never deploy with `-e production` without the user's explicit confirmation
   - [x] 18.1 Write least-privilege IAM and table definition files
     - Create `infra/trust.template.json` (principal `amplifygen3.amazonaws.com`, conditions `aws:SourceAccount` and `aws:SourceArn = arn:aws:amplifygen3:<region>:<account>:app/careradius/environment/<env>`), `infra/perms.template.json` (baseline log and cache statements, DynamoDB `UpdateItem`, `PutItem`, `GetItem` on the single `careradius-rate-limits` table ARN, `geo-routes:CalculateIsolines`, `geo-routes:CalculateRouteMatrix`, `geo-routes:CalculateRoutes`), and `infra/rate-limit-table.json` (pk `S`, on-demand, TTL attribute `expiresAt`, `ap-south-1`)
@@ -408,12 +408,12 @@ Rules that apply to every task:
     - Run `node scripts/deploy.mjs` with no environment, after task 19.3 passes. Confirm the deploy output shows `preview`
     - _Requirements: 18.1, 18.5, 18.6_
 
-  - [ ] 18.7 Deploy to production (only on explicit user confirmation)
+  - [x] 18.7 Deploy to production (only on explicit user confirmation)
     - Ask the user whether to deploy to production after preview checks pass. If the user does not explicitly confirm, skip this task and report it as not done
     - If confirmed, run `node scripts/deploy.mjs -e production --confirm-production`. A destructive migration waits for the same confirmation
     - _Requirements: 18.7_
 
-- [ ] 19. Verification
+- [x] 19. Verification
   - [x] 19.1 Write the Playwright smoke test
     - Initial load records zero requests to `/api/*`, the backend host, DynamoDB hosts, and Amazon Location hosts, with Sample_Board rendered and no login
     - Run against the local build with the live route mocked. No live AWS call
@@ -428,12 +428,12 @@ Rules that apply to every task:
     - Run `npm run test`, lint, and `npm run build`. Fix failures. Confirm no live AWS call occurs in tests
     - _Requirements: 18.5, 20.10_
 
-  - [ ] 19.4 Verify the preview deployment
+  - [x] 19.4 Verify the preview deployment
     - Run `node scripts/verify-preview.mjs <preview-url>`. Run the Playwright smoke test against the preview URL. Confirm the sixth request in an hour returns 429 and the app falls back to Sample_Mode
     - Confirm the client-IP position for `TRUSTED_PROXY_HOPS` against real request headers, and that Amplify access and firewall logs do not contain bodies. Changing `LIVE_ROUTING_ENABLED` needs a new deployment to preview, which is allowed. Report results and any failures to the user
     - _Requirements: 12.4, 12.7, 16.4, 18.8, 18.9, 18.10_
 
-- [ ] 20. Final checkpoint - Ensure all tests pass
+- [x] 20. Final checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 ## Notes

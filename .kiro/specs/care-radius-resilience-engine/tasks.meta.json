@@ -1081,6 +1081,16 @@
         "executionId": "96291e91-58c6-48ad-8af4-e127559b5aae",
         "chatSessionId": "sess_93f8b2c5-e33a-4d00-b1ad-62a59bcbfdd0",
         "timestamp": 1796813304519
+      },
+      {
+        "executionId": "a24d59f8-e1db-4950-9f72-518c106a1f0e",
+        "chatSessionId": "sess_93f8b2c5-e33a-4d00-b1ad-62a59bcbfdd0",
+        "timestamp": 1796916522036
+      },
+      {
+        "executionId": "a24d59f8-e1db-4950-9f72-518c106a1f0e",
+        "chatSessionId": "sess_93f8b2c5-e33a-4d00-b1ad-62a59bcbfdd0",
+        "timestamp": 1796917081514
       }
     ],
     "19.1 Write the Playwright smoke test": [
@@ -1189,6 +1199,16 @@
         "executionId": "f9510572-633b-4d25-8c91-81cdc25fcc4d",
         "chatSessionId": "sess_93f8b2c5-e33a-4d00-b1ad-62a59bcbfdd0",
         "timestamp": 1796822699864
+      },
+      {
+        "executionId": "a24d59f8-e1db-4950-9f72-518c106a1f0e",
+        "chatSessionId": "sess_93f8b2c5-e33a-4d00-b1ad-62a59bcbfdd0",
+        "timestamp": 1796917082027
+      },
+      {
+        "executionId": "a24d59f8-e1db-4950-9f72-518c106a1f0e",
+        "chatSessionId": "sess_93f8b2c5-e33a-4d00-b1ad-62a59bcbfdd0",
+        "timestamp": 1796917087962
       }
     ],
     "20. Final checkpoint - Ensure all tests pass": [
@@ -1206,6 +1226,16 @@
         "executionId": "96291e91-58c6-48ad-8af4-e127559b5aae",
         "chatSessionId": "sess_93f8b2c5-e33a-4d00-b1ad-62a59bcbfdd0",
         "timestamp": 1796813306719
+      },
+      {
+        "executionId": "a24d59f8-e1db-4950-9f72-518c106a1f0e",
+        "chatSessionId": "sess_93f8b2c5-e33a-4d00-b1ad-62a59bcbfdd0",
+        "timestamp": 1796917093655
+      },
+      {
+        "executionId": "a24d59f8-e1db-4950-9f72-518c106a1f0e",
+        "chatSessionId": "sess_93f8b2c5-e33a-4d00-b1ad-62a59bcbfdd0",
+        "timestamp": 1796917228528
       }
     ],
     "9. Rate limiter, client identity, and kill switch": [
@@ -1414,6 +1444,20 @@
         "executionId": "28c9f7b5-072b-45cc-8635-551e716096ac",
         "chatSessionId": "sess_93f8b2c5-e33a-4d00-b1ad-62a59bcbfdd0",
         "timestamp": 1796820749431
+      }
+    ],
+    "18. Amplify deploy to preview": [
+      {
+        "executionId": "a24d59f8-e1db-4950-9f72-518c106a1f0e",
+        "chatSessionId": "sess_93f8b2c5-e33a-4d00-b1ad-62a59bcbfdd0",
+        "timestamp": 1796917081804
+      }
+    ],
+    "19. Verification": [
+      {
+        "executionId": "a24d59f8-e1db-4950-9f72-518c106a1f0e",
+        "chatSessionId": "sess_93f8b2c5-e33a-4d00-b1ad-62a59bcbfdd0",
+        "timestamp": 1796917088147
       }
     ]
   }
