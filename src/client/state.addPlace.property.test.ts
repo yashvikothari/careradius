@@ -8,7 +8,9 @@ import {
   boardReducer,
   HELPER_LIMIT_MESSAGE,
   HOME_LIMIT_MESSAGE,
+  inferHelperType,
   initialState,
+  shortPlaceLabel,
   type SearchedPlace,
 } from "./state";
 
@@ -46,7 +48,7 @@ describe("Property 7: Adding a place respects limits", () => {
           return;
         }
         expect(r.message).toBeUndefined();
-        const label = [...p.label].slice(0, LIMITS.maxLabel).join("");
+        const label = shortPlaceLabel(p.label);
         if (kind === "home") {
           expect(r.action).toEqual({ type: "addHome", home: { label, lon: p.lon, lat: p.lat } });
         } else {
@@ -85,5 +87,55 @@ describe("Property 8: Bounds contain all pins", () => {
       }),
       { numRuns: 200 },
     );
+  });
+});
+
+describe("shortPlaceLabel", () => {
+  it("keeps the first two address parts for the board", () => {
+    expect(
+      shortPlaceLabel("Makarba, Sarkhej-Okaf, Ahmedabad City Taluka, Ahmedabad, Gujarat, 380051, India"),
+    ).toBe("Makarba, Sarkhej-Okaf");
+    expect(shortPlaceLabel("Karnavati Club,  Makarba , Ahmedabad")).toBe("Karnavati Club, Makarba");
+    expect(shortPlaceLabel("Bopal")).toBe("Bopal");
+    expect(shortPlaceLabel(" , ,")).toBe("");
+  });
+
+  it("cuts long names to the label limit with an ellipsis", () => {
+    const s = shortPlaceLabel(`${"A".repeat(60)}, Gujarat`);
+    expect([...s]).toHaveLength(LIMITS.maxLabel);
+    expect(s.endsWith("\u2026")).toBe(true);
+  });
+
+  it("never exceeds the label limit and is built from the leading parts", () => {
+    fc.assert(
+      fc.property(fc.string({ maxLength: 200, unit: "binary" }), (full) => {
+        const s = shortPlaceLabel(full);
+        expect([...s].length).toBeLessThanOrEqual(LIMITS.maxLabel);
+        expect(s.includes(",") ? s.split(",").length : 1).toBeLessThanOrEqual(2);
+      }),
+      { numRuns: 200 },
+    );
+  });
+});
+
+describe("inferHelperType", () => {
+  it("guesses Hospital, Office or Caregiver from the place name, ignoring case", () => {
+    for (const n of ["Zydus Hospitals, Thaltej", "SAL HOSPITAL", "City Clinic", "Apollo Pharmacy", "AIIMS Trauma Centre", "Sterling Medical", "Shalby", "CIMS Nursing Home", "Dr Shah (doctor)", "Primary Health Centre"]) {
+      expect(inferHelperType(n), n).toEqual({ type: "Hospital", allowedMinutes: 20 });
+    }
+    for (const n of ["GIFT City Business Hub", "Infocity IT Park", "Prahladnagar Corporate Road", "Gujarat College", "DPS School", "IIM Campus", "Tech Park One", "Head Office"]) {
+      expect(inferHelperType(n), n).toEqual({ type: "Office", allowedMinutes: 30 });
+    }
+    for (const n of ["Makarba, Sarkhej-Okaf", "Maninagar", ""]) {
+      expect(inferHelperType(n), n).toEqual({ type: "Caregiver", allowedMinutes: 20 });
+    }
+  });
+
+  it("is used when a searched place is added as a helper", () => {
+    const r = addPlace({ anchors: [], homes: [] }, { label: "Zydus Hospitals, Thaltej, Ahmedabad", lon: 72.5, lat: 23 }, "helper");
+    expect(r.action).toEqual({
+      type: "addAnchor",
+      anchor: { type: "Hospital", allowedMinutes: 20, label: "Zydus Hospitals, Thaltej", lon: 72.5, lat: 23 },
+    });
   });
 });

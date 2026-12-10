@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Map as MlMap, Marker as MlMarker } from "maplibre-gl";
 import type { Anchor, Home } from "../../engine/types";
 import { REACH_ZONE_PREFIX } from "../components/copy";
+import { anchorName } from "../components/labels";
 import {
   OVERLAP_LAYER_ID,
   anchorLayerIds,
@@ -13,7 +14,13 @@ import {
   polygonsToFeature,
 } from "./map-config";
 
-export type AddMode = "anchor" | "home";
+/** "browse" (default) never adds a pin. The add modes place one pin, then go back to "browse". */
+export type MapMode = "browse" | "home" | "helper";
+export const MAP_MODE_LABELS: Record<MapMode, string> = {
+  browse: "Browse / Pan map",
+  home: "Tap map to add Home",
+  helper: "Tap map to add Helper",
+};
 export type Selection = { kind: "anchor" | "home"; id: string } | null;
 
 export interface MapViewProps {
@@ -21,6 +28,8 @@ export interface MapViewProps {
   homes: Home[];
   /** Isoline polygons per anchor id: polygons[][ring][position] = [lon, lat]. */
   isolines?: Record<string, number[][][][]>;
+  /** Helpers turned off in "What if someone cannot come?": their zone is hidden and their pin muted. */
+  unavailableIds?: string[];
   /** Overlap polygon (GeoJSON Feature), or null/undefined when absent. */
   overlap?: GeoJSON.Feature<GeoJSON.Polygon | GeoJSON.MultiPolygon> | null;
   canAddAnchor?: boolean;
@@ -33,6 +42,8 @@ export interface MapViewProps {
   onRemoveHome?: (id: string) => void;
   /** Increment to refit the map to every pin (for example after a place is added from search). */
   fitRequest?: number;
+  /** Called with [west, south, east, north] after the map loads and after each pan or zoom. */
+  onViewChange?: (viewbox: [number, number, number, number]) => void;
   /** Overrides the style URL (tests). Defaults to NEXT_PUBLIC_BASEMAP_STYLE_URL or OpenFreeMap Liberty. */
   styleUrl?: string;
 }
@@ -40,7 +51,11 @@ export interface MapViewProps {
 /** maplibre-gl may load as ESM named exports or as a CommonJS default export. */
 type MlCompat = typeof import("maplibre-gl") & { default: typeof import("maplibre-gl") };
 
-const COLORS = ["#d94801", "#2171b5", "#238b45", "#6a51a3", "#cb181d"];
+/** One colour per helper, by position. The layer checkbox shows the same colour as a swatch. */
+export const ZONE_COLORS = ["#d94801", "#2171b5", "#238b45", "#6a51a3", "#cb181d"];
+export const OVERLAP_COLOR = "#0f172a";
+export const ZONE_FILL_OPACITY = 0.08;
+export const OVERLAP_FILL_OPACITY = 0.22;
 
 /** Ahmedabad, where the sample board lives. */
 export const DEFAULT_CENTER: [number, number] = [72.5714, 23.0225];
@@ -88,14 +103,32 @@ export function fitToPins(
   }
 }
 
+export const OVERLAP_LABEL = "Safest overlap (all helpers reach)";
+export const UNAVAILABLE_SUFFIX = " (unavailable)";
+
+/** Pin glyph per kind: Home ⌂, Caregiver C, Hospital +, Office O, Park P. */
+export function markerGlyph(kind: "anchor" | "home", type?: string): string {
+  if (kind === "home") return "\u2302";
+  return type === "Hospital" ? "+" : type === "Office" ? "O" : type === "Park" ? "P" : "C";
+}
+
+/** Sets glyph, classes, tooltip and accessible name. Unavailable helpers are muted and say so. */
+export function styleMarker(el: HTMLElement, kind: "anchor" | "home", type: string | undefined, label: string, unavailable: boolean) {
+  const text = unavailable ? `${label}${UNAVAILABLE_SUFFIX}` : label;
+  el.setAttribute("aria-label", `${text}. Press Delete to remove.`);
+  el.title = text;
+  el.textContent = markerGlyph(kind, type);
+  const typeClass = kind === "anchor" ? ` map-marker--${(type ?? "caregiver").toLowerCase()}` : "";
+  el.className = `map-marker map-marker--${kind}${typeClass}${unavailable ? " map-marker--unavailable" : ""}`;
+  if (unavailable) el.dataset.unavailable = "true";
+  else delete el.dataset.unavailable;
+}
+
 function markerElement(kind: "anchor" | "home", label: string, onSelect: () => void, onRemove: () => void) {
   const el = document.createElement("button");
   el.type = "button";
-  el.setAttribute("aria-label", `${label}. Press Delete to remove.`);
   el.dataset.kind = kind;
-  el.title = label;
-  el.className = `map-marker map-marker--${kind}`;
-  el.textContent = kind === "anchor" ? "A" : "H";
+  styleMarker(el, kind, undefined, label, false);
   el.addEventListener("click", (e) => {
     e.stopPropagation();
     onSelect();
@@ -113,13 +146,14 @@ export function MapView(props: MapViewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MlMap | null>(null);
   const markersRef = useRef<Map<string, MlMarker>>(new Map());
+  const elementsRef = useRef<Map<string, HTMLElement>>(new Map());
   const propsRef = useRef(props);
   propsRef.current = props;
 
   const [ready, setReady] = useState(false);
-  const [addMode, setAddMode] = useState<AddMode>("anchor");
-  const addModeRef = useRef<AddMode>("anchor");
-  addModeRef.current = addMode;
+  const [mode, setMode] = useState<MapMode>("browse");
+  const modeRef = useRef<MapMode>("browse");
+  modeRef.current = mode;
   const [selected, setSelected] = useState<Selection>(null);
   const [hidden, setHidden] = useState<Record<string, boolean>>({});
   const [unavailable, setUnavailable] = useState(false);
@@ -158,10 +192,28 @@ export function MapView(props: MapViewProps) {
         const p = propsRef.current;
         const { lng, lat } = e.lngLat;
         setSelected(null);
-        if (addModeRef.current === "anchor") {
+        const current = modeRef.current;
+        // Browse mode: clicks, drags and zooms only move the map.
+        if (current === "browse") return;
+        if (current === "helper") {
           if (p.canAddAnchor !== false) p.onAddAnchor?.(lng, lat);
         } else if (p.canAddHome !== false) p.onAddHome?.(lng, lat);
+        // One pin per choice, so the next pan or click never drops an accidental pin.
+        modeRef.current = "browse";
+        setMode("browse");
       });
+      const reportView = () => {
+        const m = map as unknown as { getBounds?: () => { getWest(): number; getSouth(): number; getEast(): number; getNorth(): number } };
+        if (typeof m.getBounds !== "function") return;
+        try {
+          const b = m.getBounds();
+          propsRef.current.onViewChange?.([b.getWest(), b.getSouth(), b.getEast(), b.getNorth()]);
+        } catch {
+          // Bounds are not ready yet (zero-size container). Search falls back to the Board area.
+        }
+      };
+      map.on("moveend", reportView);
+      map.on("load", reportView);
       mapRef.current = map;
       if (map.loaded?.()) setReady(true);
       else map.on("load", () => !cancelled && setReady(true));
@@ -206,22 +258,35 @@ export function MapView(props: MapViewProps) {
       const ml = await import("maplibre-gl");
       if (cancelled) return;
       const MarkerCtor = ml.Marker ?? (ml as MlCompat).default.Marker;
-      const wanted = new Map<string, { kind: "anchor" | "home"; lon: number; lat: number; label: string }>();
+      const off = new Set(props.unavailableIds ?? []);
+      const wanted = new Map<
+        string,
+        { kind: "anchor" | "home"; lon: number; lat: number; label: string; type?: string; unavailable: boolean }
+      >();
       props.anchors.forEach((a, i) =>
         wanted.set(`anchor:${a.id}`, {
           kind: "anchor",
           lon: a.lon,
           lat: a.lat,
-          label: `Helper ${i + 1}, ${a.label ?? a.type}`,
+          label: `Helper ${i + 1}, ${a.label ?? a.type} (${a.type})`,
+          type: a.type,
+          unavailable: off.has(a.id),
         }),
       );
       props.homes.forEach((h, i) =>
-        wanted.set(`home:${h.id}`, { kind: "home", lon: h.lon, lat: h.lat, label: `Home ${i + 1}, ${h.label ?? "home"}` }),
+        wanted.set(`home:${h.id}`, {
+          kind: "home",
+          lon: h.lon,
+          lat: h.lat,
+          label: `Home ${i + 1}, ${h.label ?? "home"}`,
+          unavailable: false,
+        }),
       );
       for (const [key, marker] of markersRef.current) {
         if (!wanted.has(key)) {
           marker.remove();
           markersRef.current.delete(key);
+          elementsRef.current.delete(key);
         }
       }
       for (const [key, w] of wanted) {
@@ -229,6 +294,8 @@ export function MapView(props: MapViewProps) {
         const existing = markersRef.current.get(key);
         if (existing) {
           existing.setLngLat([w.lon, w.lat]);
+          const el = elementsRef.current.get(key);
+          if (el) styleMarker(el, w.kind, w.type, w.label, w.unavailable);
           continue;
         }
         const el = markerElement(
@@ -237,6 +304,8 @@ export function MapView(props: MapViewProps) {
           () => setSelected({ kind: w.kind, id }),
           () => (w.kind === "anchor" ? propsRef.current.onRemoveAnchor?.(id) : propsRef.current.onRemoveHome?.(id)),
         );
+        styleMarker(el, w.kind, w.type, w.label, w.unavailable);
+        elementsRef.current.set(key, el);
         const marker = new MarkerCtor({ element: el, draggable: true }).setLngLat([w.lon, w.lat]).addTo(map);
         marker.on("dragend", () => {
           const { lng, lat } = marker.getLngLat();
@@ -249,13 +318,14 @@ export function MapView(props: MapViewProps) {
     return () => {
       cancelled = true;
     };
-  }, [ready, props.anchors, props.homes]);
+  }, [ready, props.anchors, props.homes, props.unavailableIds]);
 
   // Sync isoline layers (one per anchor) and the overlap layer.
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !ready) return;
     const keep = new Set<string>();
+    const offSources = new Set((props.unavailableIds ?? []).map((id) => anchorLayerIds(id).source));
     const upsert = (sourceId: string, fillId: string, lineId: string, data: GeoJSON.Feature, color: string, fillOpacity: number) => {
       keep.add(sourceId);
       const src = map.getSource(sourceId) as { setData: (d: GeoJSON.Feature) => void } | undefined;
@@ -263,9 +333,9 @@ export function MapView(props: MapViewProps) {
       else {
         map.addSource(sourceId, { type: "geojson", data });
         map.addLayer({ id: fillId, type: "fill", source: sourceId, paint: { "fill-color": color, "fill-opacity": fillOpacity } });
-        map.addLayer({ id: lineId, type: "line", source: sourceId, paint: { "line-color": color, "line-width": 2 } });
+        map.addLayer({ id: lineId, type: "line", source: sourceId, paint: { "line-color": color, "line-width": 1.5, "line-opacity": 0.9 } });
       }
-      const vis = hidden[sourceId] ? "none" : "visible";
+      const vis = hidden[sourceId] || offSources.has(sourceId) ? "none" : "visible";
       map.setLayoutProperty(fillId, "visibility", vis);
       map.setLayoutProperty(lineId, "visibility", vis);
     };
@@ -273,10 +343,10 @@ export function MapView(props: MapViewProps) {
       const polys = props.isolines?.[a.id];
       if (!polys || polys.length === 0) return;
       const ids = anchorLayerIds(a.id);
-      upsert(ids.source, ids.fill, ids.line, polygonsToFeature(polys), COLORS[i % COLORS.length], 0.12);
+      upsert(ids.source, ids.fill, ids.line, polygonsToFeature(polys), ZONE_COLORS[i % ZONE_COLORS.length], ZONE_FILL_OPACITY);
     });
     if (props.overlap) {
-      upsert(OVERLAP_LAYER_ID, `${OVERLAP_LAYER_ID}-fill`, `${OVERLAP_LAYER_ID}-line`, props.overlap, "#000000", 0.35);
+      upsert(OVERLAP_LAYER_ID, `${OVERLAP_LAYER_ID}-fill`, `${OVERLAP_LAYER_ID}-line`, props.overlap, OVERLAP_COLOR, OVERLAP_FILL_OPACITY);
     }
     // Remove stale layers and sources.
     const style = map.getStyle();
@@ -287,30 +357,44 @@ export function MapView(props: MapViewProps) {
       for (const suffix of ["-fill", "-line"]) if (map.getLayer(`${s}${suffix}`)) map.removeLayer(`${s}${suffix}`);
       map.removeSource(s);
     }
-  }, [ready, props.anchors, props.isolines, props.overlap, hidden]);
+  }, [ready, props.anchors, props.isolines, props.overlap, hidden, props.unavailableIds]);
 
-  const layerControls: { id: string; label: string }[] = [];
+  const offIds = new Set(props.unavailableIds ?? []);
+  const layerControls: { id: string; label: string; color: string; unavailable: boolean }[] = [];
   props.anchors.forEach((a, i) => {
     if (props.isolines?.[a.id]?.length) {
-      layerControls.push({ id: anchorLayerIds(a.id).source, label: `${REACH_ZONE_PREFIX} ${a.label ?? a.type} ${i + 1}` });
+      const unavailable = offIds.has(a.id);
+      layerControls.push({
+        id: anchorLayerIds(a.id).source,
+        label: `${REACH_ZONE_PREFIX} ${anchorName(props.anchors, a.id)}${unavailable ? UNAVAILABLE_SUFFIX : ""}`,
+        color: ZONE_COLORS[i % ZONE_COLORS.length],
+        unavailable,
+      });
     }
   });
-  if (props.overlap) layerControls.push({ id: OVERLAP_LAYER_ID, label: "Overlap" });
+  if (props.overlap) layerControls.push({ id: OVERLAP_LAYER_ID, label: OVERLAP_LABEL, color: OVERLAP_COLOR, unavailable: false });
+  const anyHidden = layerControls.some((c) => hidden[c.id]);
 
   return (
     <div className="map-view">
       <div className="map-view__toolbar" role="group" aria-label="Map tools">
         <label>
-          Click map to add:{" "}
-          <select value={addMode} onChange={(e) => setAddMode(e.target.value as AddMode)}>
-            <option value="anchor" disabled={props.canAddAnchor === false}>
-              Helper
-            </option>
+          Map mode:{" "}
+          <select value={mode} onChange={(e) => setMode(e.target.value as MapMode)}>
+            <option value="browse">{MAP_MODE_LABELS.browse}</option>
             <option value="home" disabled={props.canAddHome === false}>
-              Home
+              {MAP_MODE_LABELS.home}
+            </option>
+            <option value="helper" disabled={props.canAddAnchor === false}>
+              {MAP_MODE_LABELS.helper}
             </option>
           </select>
         </label>
+        {mode !== "browse" && (
+          <p className="map-view__mode-hint">
+            Tap the map once to place the {mode === "home" ? "home" : "helper"}.
+          </p>
+        )}
         <button
           type="button"
           disabled={!selected}
@@ -326,21 +410,44 @@ export function MapView(props: MapViewProps) {
       </div>
       <ul className="map-view__legend" aria-label="Map legend">
         <li>
-          <span className="map-view__swatch map-view__swatch--anchor" aria-hidden="true" /> A: Helper
+          <span className="map-view__key map-view__key--home" aria-hidden="true">
+            {markerGlyph("home")}
+          </span>
+          Home
         </li>
-        <li>
-          <span className="map-view__swatch map-view__swatch--home" aria-hidden="true" /> H: Home
-        </li>
+        {(["Caregiver", "Hospital", "Office"] as const).map((t) => (
+          <li key={t}>
+            <span className={`map-view__key map-view__key--${t.toLowerCase()}`} aria-hidden="true">
+              {markerGlyph("anchor", t)}
+            </span>
+            {t}
+          </li>
+        ))}
       </ul>
       {layerControls.length > 0 && (
         <fieldset className="map-view__layers">
           <legend>Map layers</legend>
+          <button
+            type="button"
+            className="map-view__toggle-all"
+            onClick={() =>
+              setHidden(anyHidden ? {} : Object.fromEntries(layerControls.map((c) => [c.id, true])))
+            }
+          >
+            {anyHidden ? "Show all zones" : "Hide all zones"}
+          </button>
           {layerControls.map((c) => (
-            <label key={c.id}>
+            <label key={c.id} className={c.unavailable ? "map-view__layer--unavailable" : undefined}>
               <input
                 type="checkbox"
-                checked={!hidden[c.id]}
+                checked={!hidden[c.id] && !c.unavailable}
+                disabled={c.unavailable}
                 onChange={(e) => setHidden((h) => ({ ...h, [c.id]: !e.target.checked }))}
+              />
+              <span
+                className="map-view__zone-swatch"
+                style={{ backgroundColor: c.color, borderColor: c.color, opacity: hidden[c.id] || c.unavailable ? 0.35 : 1 }}
+                aria-hidden="true"
               />{" "}
               {c.label}
             </label>

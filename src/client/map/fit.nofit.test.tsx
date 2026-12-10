@@ -62,7 +62,7 @@ describe("BoardApp with a map lacking fitBounds", () => {
     fireEvent.click(screen.getByRole("tab", { name: "Homes & Helpers" }));
     const removes = () => screen.getAllByRole("button", { name: /^Remove (?!selected)/ });
     fireEvent.click(removes()[removes().length - 1]);
-    const input = document.getElementById("place-search-tab-input") as HTMLInputElement;
+    const input = document.getElementById("place-search-map-input") as HTMLInputElement;
     fireEvent.change(input, { target: { value: "Far East" } });
     fireEvent.click(input.closest("form")!.querySelector("button[type=submit]")!);
     const add = (await screen.findAllByRole("button", { name: "+ Add as Home: Far East Place" }))[0];

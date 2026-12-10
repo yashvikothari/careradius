@@ -114,8 +114,9 @@ describe("BoardApp add from search refits the map", () => {
     fireEvent.click(removes()[removes().length - 1]);
     fireEvent.click(removes()[0]);
     await waitFor(() => expect(h.fit).toHaveBeenCalled());
-    const input = document.getElementById("place-search-tab-input") as HTMLInputElement;
-    expect(document.getElementById("place-search-map-input")).not.toBeNull();
+    const input = document.getElementById("place-search-map-input") as HTMLInputElement;
+    // Only one place search box on the page, above the map.
+    expect(screen.getAllByRole("searchbox")).toHaveLength(1);
     fireEvent.change(input, { target: { value: "Far East" } });
     fireEvent.click(input.closest("form")!.querySelector("button[type=submit]")!);
     expect(fetchMock).toHaveBeenCalledTimes(1);

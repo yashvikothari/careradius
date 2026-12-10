@@ -1,15 +1,13 @@
 "use client";
 
 import { Suspense, lazy, useState, type ComponentType } from "react";
-import type { Board, MinutesMatrix } from "../../engine/types";
+import type { Board } from "../../engine/types";
 
 interface PanelProps {
   board: Board;
   onLoadBoard: (board: Board) => void;
   onMessage: (message: string) => void;
-  minutes?: MinutesMatrix | null;
-  buffer?: number;
-  basis?: "sample" | "live";
+  onCompare?: (saved: { name: string; board: Board }) => void;
 }
 
 // Created on first click only, so the persistence chunk is never requested at page load.

@@ -49,9 +49,21 @@ const liveBody = {
   ],
 };
 
+/** The per-helper table sits in a collapsed details block under the shortlist. */
+async function openDetails(page: Page) {
+  const details = page.locator("details.shortlist__details");
+  if ((await details.getAttribute("open")) === null) await details.locator("summary").click();
+}
+
 async function expectSampleBoard(page: Page) {
   await expect(page.getByText(/Synthetic sample data/)).toBeVisible();
   await expect(page.getByTestId("mode-pill")).toHaveText("Sample Mode (0 AWS calls)");
+  const shortlist = page.getByRole("list", { name: "Shortlisted homes" });
+  for (const name of ["Prahlad Nagar", "Bopal", "Chandkheda"]) {
+    await expect(shortlist.getByRole("heading", { name })).toBeVisible();
+  }
+  await expect(shortlist).toContainText(/\d of 5 helpers reach on time/);
+  await openDetails(page);
   const table = page.getByRole("table");
   for (const name of ["Prahlad Nagar", "Bopal", "Chandkheda"]) {
     await expect(table.getByRole("row", { name: new RegExp(`^${name}`) })).toBeVisible();
@@ -78,6 +90,7 @@ test("initial load makes no API, backend, DynamoDB or Amazon Location requests",
 
   // Place search box is present, but nothing was searched on load.
   await expect(page.getByRole("searchbox", { name: "Find any area" })).toBeVisible();
+  await expect(page.getByRole("searchbox")).toHaveCount(1);
   expect(urls.filter((u) => new URL(u).pathname.startsWith("/api/search-place"))).toEqual([]);
 
   await page.getByRole("tab", { name: "Save & Compare" }).click();
@@ -100,7 +113,8 @@ test("live check with a mocked route renders live results and makes zero AWS cal
   await expectSampleBoard(page);
   await page.getByRole("button", { name: "Check Real Drive Times" }).click();
 
-  await expect(page.getByTestId("mode-pill")).toHaveText("Live Mode (Amazon Location Geo-Routes)");
+  await expect(page.getByTestId("mode-pill")).toHaveText("Live Mode (Amazon Location)");
+  await openDetails(page);
   const table = page.getByRole("table");
   for (const name of ["Prahlad Nagar", "Bopal", "Chandkheda"]) {
     await expect(table.getByRole("row", { name: new RegExp(`^${name}`) })).toContainText(

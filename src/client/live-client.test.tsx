@@ -223,13 +223,15 @@ describe("LiveCheckButton", () => {
     expect(screen.getByTestId("mode")).toHaveTextContent("sample");
   });
 
-  it("429 shows the limit and reset time and stays in Sample Mode", async () => {
-    const resetsAt = Date.UTC(2030, 0, 2, 3, 0, 0) / 1000;
+  it("429 shows the limit with a plain relative reset time, once, and stays in Sample Mode", async () => {
+    const resetsAt = Math.floor(Date.now() / 1000) + 24 * 60;
     render(<App h={harness([() => json(429, { code: "RATE_LIMITED", limit: "client", resetsAt })])} />);
     fireEvent.click(runButton());
     const alert = await screen.findByRole("alert");
-    expect(alert).toHaveTextContent(/hourly limit/);
-    expect(alert).toHaveTextContent("2030-01-02 03:00 UTC");
+    expect(alert).toHaveTextContent("You reached the live check limit. Try again in about 24 minutes.");
+    expect(alert).not.toHaveTextContent(/UTC|\d{4}-\d{2}-\d{2}/);
+    // Shown once: the alert only, not repeated in the status message.
+    expect(screen.getByTestId("message")).not.toHaveTextContent("live check limit");
     expect(screen.getByTestId("mode")).toHaveTextContent("sample");
     expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
   });

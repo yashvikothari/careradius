@@ -24,6 +24,17 @@ export function AnchorList({ anchors, dispatch }: Props) {
           const name = anchorName(anchors, a.id);
           return (
             <li key={a.id} className="editor-row">
+              <label className="editor-row__name">
+                Name
+                <input
+                  type="text"
+                  value={a.label ?? ""}
+                  maxLength={LIMITS.maxLabel}
+                  aria-label={`Label of ${name}`}
+                  title={a.label ?? ""}
+                  onChange={(e) => dispatch({ type: "editAnchor", id: a.id, patch: { label: e.target.value } })}
+                />
+              </label>
               <label>
                 Type
                 <select
@@ -37,16 +48,6 @@ export function AnchorList({ anchors, dispatch }: Props) {
                     </option>
                   ))}
                 </select>
-              </label>
-              <label>
-                Name
-                <input
-                  type="text"
-                  value={a.label ?? ""}
-                  maxLength={LIMITS.maxLabel}
-                  aria-label={`Label of ${name}`}
-                  onChange={(e) => dispatch({ type: "editAnchor", id: a.id, patch: { label: e.target.value } })}
-                />
               </label>
               <NumberField
                 label="Max minutes"

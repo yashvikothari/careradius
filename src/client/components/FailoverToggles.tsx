@@ -29,7 +29,10 @@ export function FailoverToggles({ anchors, disabledIds, dispatch }: Props) {
               checked={off}
               onChange={() => dispatch({ type: "toggleDisabled", id: a.id })}
             />
-            {anchorName(anchors, a.id)} unavailable
+            {anchorName(anchors, a.id)} unavailable{" "}
+            <span className={`type-badge type-badge--${a.type.toLowerCase()}`} aria-hidden="true">
+              {a.type}
+            </span>
           </label>
         );
       })}

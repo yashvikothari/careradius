@@ -8,7 +8,9 @@ import {
   createSearchPlaceHandler,
   createThrottle,
   parseQuery,
+  parseViewbox,
   sanitizePlaces,
+  upstreamUrl,
   type SearchPlaceDeps,
 } from "../../src/server/search-place";
 import { DELETE, GET, PATCH, POST, PUT } from "../../app/api/search-place/route";
@@ -374,5 +376,52 @@ describe("properties", () => {
       ),
       RUNS,
     );
+  });
+});
+
+describe("viewbox (local bias)", () => {
+  it("accepts 4 finite numbers in range and rounds them to 4 decimals", () => {
+    expect(parseViewbox("72.4,22.9,72.7,23.2")).toEqual([72.4, 22.9, 72.7, 23.2]);
+    expect(parseViewbox("72.123456,22.987654,72.5,23.1")).toEqual([72.1235, 22.9877, 72.5, 23.1]);
+    expect(parseViewbox("-180,-90,180,90")).toEqual([-180, -90, 180, 90]);
+  });
+
+  it("ignores malformed or out-of-range values", () => {
+    for (const bad of [null, "", "1,2,3", "1,2,3,4,5", "a,b,c,d", "72,23,,24", "181,0,182,1", "0,-91,1,0", "0,0,0,1", "0,1,1,1", "NaN,0,1,1", "Infinity,0,1,1", "x".repeat(101)]) {
+      expect(parseViewbox(bad), String(bad)).toBeNull();
+    }
+  });
+
+  it("forwards a valid viewbox without bounded=1, and omits it otherwise", async () => {
+    expect(upstreamUrl("Bopal", [72.4, 22.9, 72.7, 23.2])).toBe(
+      "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&q=Bopal&viewbox=72.4,22.9,72.7,23.2",
+    );
+    const fetchSpy = okFetch([]);
+    const handler = makeHandler({ fetch: fetchSpy as unknown as typeof fetch });
+    const url = new URL("https://example.test/api/search-place");
+    url.searchParams.set("q", "Bopal");
+    url.searchParams.set("viewbox", "72.4,22.9,72.7,23.2");
+    const res = await handler(new Request(url));
+    expect(res.status).toBe(200);
+    expect(res.headers.get("Cache-Control")).toBe("no-store");
+    const sent = String((fetchSpy.mock.calls[0] as unknown[])[0]);
+    expect(sent).toContain("&viewbox=72.4,22.9,72.7,23.2");
+    expect(sent).not.toContain("bounded");
+
+    const bad = new URL(url);
+    bad.searchParams.set("viewbox", "999,0,1,1");
+    await handler(new Request(bad));
+    expect(String((fetchSpy.mock.calls[1] as unknown[])[0])).not.toContain("viewbox");
+  });
+
+  it("never logs the viewbox, query or coordinates", async () => {
+    const spies = (["log", "info", "warn", "error", "debug", "trace"] as const).map((m) => vi.spyOn(console, m).mockImplementation(() => {}));
+    const handler = makeHandler({ fetch: okFetch([{ display_name: "Bopal, Ahmedabad", lon: "72.4655", lat: "23.0333" }]) as unknown as typeof fetch });
+    const url = new URL("https://example.test/api/search-place");
+    url.searchParams.set("q", "SecretPlace");
+    url.searchParams.set("viewbox", "72.4111,22.9222,72.7333,23.2444");
+    await handler(new Request(url));
+    const logged = spies.flatMap((s) => s.mock.calls.flat().map(String)).join(" ");
+    for (const v of ["SecretPlace", "72.4111", "22.9222", "72.4655", "23.0333"]) expect(logged).not.toContain(v);
   });
 });

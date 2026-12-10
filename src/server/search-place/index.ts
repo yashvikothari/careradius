@@ -31,6 +31,27 @@ export function parseQuery(raw: string | null): string | null {
   return q.length >= MIN_QUERY_LENGTH && q.length <= MAX_QUERY_LENGTH ? q : null;
 }
 
+/** [west, south, east, north] when raw is 4 finite numbers in lon/lat range, otherwise null (ignored). */
+export function parseViewbox(raw: string | null): [number, number, number, number] | null {
+  if (typeof raw !== "string" || raw.length > 100) return null;
+  const parts = raw.split(",");
+  if (parts.length !== 4) return null;
+  const nums = parts.map((p) => (p.trim() === "" ? NaN : Number(p)));
+  if (!nums.every(Number.isFinite)) return null;
+  const [west, south, east, north] = nums;
+  if ([west, east].some((x) => x < -180 || x > 180)) return null;
+  if ([south, north].some((y) => y < -90 || y > 90)) return null;
+  if (west === east || south === north) return null;
+  // 4 decimals (about 11 m) is plenty for biasing results; nothing more precise leaves the server.
+  return nums.map((n) => Math.round(n * 1e4) / 1e4) as [number, number, number, number];
+}
+
+/** Nominatim search URL. A viewbox biases results toward it without bounding them (no bounded=1). */
+export function upstreamUrl(q: string, viewbox: [number, number, number, number] | null): string {
+  const base = `${NOMINATIM_URL}?format=jsonv2&limit=5&q=${encodeURIComponent(q)}`;
+  return viewbox ? `${base}&viewbox=${viewbox.join(",")}` : base;
+}
+
 function toCoordinate(value: unknown): number | null {
   if (typeof value === "number") return Number.isFinite(value) ? value : null;
   if (typeof value === "string" && value.trim() !== "") {
@@ -122,10 +143,14 @@ export function createSearchPlaceHandler(deps: SearchPlaceDeps): (req: Request) 
       return json({ error: "Method not allowed." }, 405, { Allow: "GET" });
     }
     let raw: string | null;
+    let rawViewbox: string | null;
     try {
-      raw = new URL(req.url).searchParams.get("q");
+      const params = new URL(req.url).searchParams;
+      raw = params.get("q");
+      rawViewbox = params.get("viewbox");
     } catch {
       raw = null;
+      rawViewbox = null;
     }
     const q = parseQuery(raw);
     if (q === null) return json({ error: BAD_QUERY_MESSAGE }, 400);
@@ -135,7 +160,7 @@ export function createSearchPlaceHandler(deps: SearchPlaceDeps): (req: Request) 
     if (!deps.throttle()) return busy(429);
 
     try {
-      const url = `${NOMINATIM_URL}?format=jsonv2&limit=5&q=${encodeURIComponent(q)}`;
+      const url = upstreamUrl(q, parseViewbox(rawViewbox));
       const res = await deps.fetch(url, {
         headers: { "User-Agent": USER_AGENT, Accept: "application/json" },
         signal: AbortSignal.timeout(deps.timeoutMs),

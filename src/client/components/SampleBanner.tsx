@@ -1,7 +1,7 @@
 export function SampleBanner() {
   return (
     <p role="note">
-      Synthetic sample data: these Ahmedabad travel times are invented for demonstration and are not real routes.
+      Synthetic sample data: invented Ahmedabad travel times, not real routes.
     </p>
   );
 }

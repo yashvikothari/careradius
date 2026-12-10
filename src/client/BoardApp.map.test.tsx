@@ -62,6 +62,7 @@ vi.mock("maplibre-gl", () => {
 });
 
 import { BoardApp } from "./BoardApp";
+import { OVERLAP_LABEL } from "./map/MapView";
 
 const square = (lon: number, lat: number, size = 0.1): number[][][][] => [
   [
@@ -135,18 +136,18 @@ describe("BoardApp map and overlap", () => {
       const row = within(table).getByRole("row", { name: new RegExp(`^${name}`) });
       expect(row).toHaveTextContent(/Safe \(Backup ready\)|At Risk \(Only 1 helper left\)|Too Far \(Over time limit\)/);
     }
-    expect(screen.queryByRole("checkbox", { name: "Overlap" })).toBeNull();
+    expect(screen.queryByRole("checkbox", { name: OVERLAP_LABEL })).toBeNull();
   });
 
   it("toggles each anchor isoline and the overlap layer independently", async () => {
     await goLive(false);
-    await waitFor(() => expect(screen.getByRole("checkbox", { name: "Overlap" })).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByRole("checkbox", { name: OVERLAP_LABEL })).toBeInTheDocument());
     expect(screen.queryByTestId("no-overlap")).toBeNull();
     await waitFor(() => expect(vis("overlap-fill")).toBe("visible"));
 
     const c1 = layerBox(/Reach zone: Caregiver 1/);
     const c2 = layerBox(/Reach zone: Caregiver 2/);
-    const overlap = layerBox(/^Overlap$/);
+    const overlap = layerBox(/^Safest overlap \(all helpers reach\)$/);
 
     fireEvent.click(c1);
     await waitFor(() => expect(vis("isoline-C1-fill")).toBe("none"));
@@ -174,10 +175,87 @@ describe("BoardApp map and overlap", () => {
     const toggle = screen.getByRole("checkbox", { name: /Caregiver 1 \(Maninagar\) unavailable/ });
     fireEvent.click(toggle);
     await waitFor(() => expect(screen.queryByTestId("no-overlap")).toBeNull());
-    expect(screen.getByRole("checkbox", { name: "Overlap" })).toBeInTheDocument();
+    expect(screen.getByRole("checkbox", { name: OVERLAP_LABEL })).toBeInTheDocument();
 
     fireEvent.click(toggle);
     await screen.findByTestId("no-overlap");
     expect(fetchSpy).not.toHaveBeenCalled();
+  });
+});
+
+describe("BoardApp map zone controls", () => {
+  beforeEach(() => {
+    h.sources.clear();
+    h.layers.clear();
+    h.visibility.clear();
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("shows a colour swatch per reach zone and hides or shows all zones at once", async () => {
+    await goLive(false);
+    await waitFor(() => expect(screen.getByRole("checkbox", { name: OVERLAP_LABEL })).toBeInTheDocument());
+    const layers = screen.getByRole("group", { name: "Map layers" });
+    const boxes = within(layers).getAllByRole("checkbox");
+    const swatches = [...layers.querySelectorAll<HTMLElement>(".map-view__zone-swatch")];
+    expect(swatches).toHaveLength(boxes.length);
+    // Each swatch is filled and outlined with its own zone colour (no shared or missing colour).
+    expect(new Set(swatches.map((s) => s.style.backgroundColor)).size).toBe(boxes.length);
+    for (const s of swatches) {
+      expect(s.style.backgroundColor).not.toBe("");
+      expect(s.style.borderColor).toBe(s.style.backgroundColor);
+    }
+    // Labels end with the helper name, not a stray position number.
+    expect(screen.getByRole("checkbox", { name: "Reach zone: Caregiver 1 (Maninagar)" })).toBeInTheDocument();
+    for (const box of boxes) expect(box.parentElement!.textContent!.trim()).not.toMatch(/\d$/);
+
+    fireEvent.click(within(layers).getByRole("button", { name: "Hide all zones" }));
+    await waitFor(() => expect(vis("isoline-C1-fill")).toBe("none"));
+    expect(vis("overlap-fill")).toBe("none");
+    for (const box of within(layers).getAllByRole("checkbox")) expect(box).not.toBeChecked();
+
+    fireEvent.click(within(layers).getByRole("button", { name: "Show all zones" }));
+    await waitFor(() => expect(vis("isoline-C1-fill")).toBe("visible"));
+    expect(vis("overlap-fill")).toBe("visible");
+    for (const box of within(layers).getAllByRole("checkbox")) expect(box).toBeChecked();
+  });
+});
+
+it("keeps zone swatch colours in forced-colours (contrast theme) mode", async () => {
+  const { readFileSync } = await import("node:fs");
+  const css = readFileSync("app/globals.css", "utf8");
+  expect(css).toMatch(/\.map-view__zone-swatch\s*\{[^}]*forced-color-adjust:\s*none/);
+});
+
+describe("BoardApp map reacts to unavailable helpers", () => {
+  beforeEach(() => {
+    h.sources.clear();
+    h.layers.clear();
+    h.visibility.clear();
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("hides a turned-off helper's reach zone, labels it unavailable, and restores it", async () => {
+    await goLive(false);
+    await waitFor(() => expect(vis("isoline-C1-fill")).toBe("visible"));
+    fireEvent.click(screen.getByRole("checkbox", { name: /Caregiver 1 \(Maninagar\) unavailable/ }));
+    await waitFor(() => expect(vis("isoline-C1-fill")).toBe("none"));
+    expect(vis("isoline-C1-line")).toBe("none");
+    expect(vis("isoline-C2-fill")).toBe("visible");
+    const zone = screen.getByRole("checkbox", { name: "Reach zone: Caregiver 1 (Maninagar) (unavailable)" });
+    expect(zone).toBeDisabled();
+    expect(zone).not.toBeChecked();
+
+    fireEvent.click(screen.getByRole("button", { name: "Normal day" }));
+    await waitFor(() => expect(vis("isoline-C1-fill")).toBe("visible"));
+    expect(screen.getByRole("checkbox", { name: "Reach zone: Caregiver 1 (Maninagar)" })).toBeChecked();
+  });
+
+  it("labels the overlap layer in plain words", async () => {
+    await goLive(false);
+    expect(await screen.findByRole("checkbox", { name: "Safest overlap (all helpers reach)" })).toBeInTheDocument();
   });
 });

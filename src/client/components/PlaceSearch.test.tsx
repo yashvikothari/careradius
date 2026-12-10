@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup as cleanupAll, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { SAMPLE_BOARD } from "../../sample/sample-board";
 import type { Board } from "../../engine/types";
@@ -37,6 +37,9 @@ function search(q: string) {
 }
 
 afterEach(() => vi.unstubAllGlobals());
+
+/** Waits out the 1.1 s pause after each search (Search button comes back). */
+const afterCooldown = () => screen.findByRole("button", { name: "Search" }, { timeout: 2500 });
 
 describe("PlaceSearch", () => {
   it("shows the label, placeholder and privacy notice, and does not fetch on load or typing", () => {
@@ -107,6 +110,7 @@ describe("PlaceSearch", () => {
     search("ab");
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
     await screen.findByRole("list", { name: "Search results" });
+    await afterCooldown();
     search("y".repeat(100));
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
   });
@@ -123,6 +127,7 @@ describe("PlaceSearch", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(PLACE_SEARCH_BUSY);
     vi.unstubAllGlobals();
     vi.stubGlobal("fetch", vi.fn(async () => json({ error: { code: 7 } }, 502)));
+    await afterCooldown();
     search("South Bopal");
     await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent(PLACE_SEARCH_BUSY));
   });
@@ -153,5 +158,109 @@ describe("PlaceSearch", () => {
     expect(within(first).queryByRole("list", { name: "Search results" })).toBeNull();
     expect((within(first).getByRole("searchbox") as HTMLInputElement).value).toBe("");
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("PlaceSearch results stay out of the way", () => {
+  it("offers Clear results, which hides the list", async () => {
+    setup();
+    search("Ahmedabad");
+    const list = await screen.findByRole("list", { name: "Search results" });
+    expect(list).toHaveClass("place-search__results");
+    expect(screen.getByText("2 places found")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Clear results" }));
+    expect(screen.queryByRole("list", { name: "Search results" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Clear results" })).toBeNull();
+  });
+
+  it("collapses the list after adding and keeps a short confirmation", async () => {
+    const full = "Makarba, Sarkhej-Okaf, Ahmedabad City Taluka, Ahmedabad, Gujarat, 380051, India";
+    const { dispatch } = setup(EMPTY, async () => json({ places: [{ label: full, lon: 72.5, lat: 23.0 }] }));
+    search("Makarba");
+    const result = await screen.findByText(full);
+    expect(result).toHaveAttribute("title", full);
+    fireEvent.click(screen.getByRole("button", { name: `+ Add as Home: ${full}` }));
+    expect(dispatch).toHaveBeenCalledWith({ type: "addHome", home: { label: "Makarba, Sarkhej-Okaf", lon: 72.5, lat: 23.0 } });
+    expect(screen.queryByRole("list", { name: "Search results" })).toBeNull();
+    expect(screen.getByText(/Added "Makarba, Sarkhej-Okaf" as a home/)).toBeInTheDocument();
+  });
+
+  it("keeps the list open when the board is full, so the user can remove one and retry", async () => {
+    setup(SAMPLE_BOARD);
+    search("South Bopal");
+    fireEvent.click(await screen.findByRole("button", { name: /\+ Add as Home: South Bopal/ }));
+    expect(screen.getByRole("list", { name: "Search results" })).toBeInTheDocument();
+  });
+});
+
+it("caps the results list height in CSS so five results never push the map away", async () => {
+  const { readFileSync } = await import("node:fs");
+  const css = readFileSync("app/globals.css", "utf8");
+  expect(css).toMatch(/\.place-search__results\s*\{[^}]*max-height:\s*14rem[^}]*overflow-y:\s*auto/);
+});
+
+describe("PlaceSearch local bias and distance", () => {
+  it("sends the map view as a viewbox when one is known", async () => {
+    const fetchMock = vi.fn<(...args: unknown[]) => Promise<Response>>(async () => json({ places: PLACES }));
+    vi.stubGlobal("fetch", fetchMock);
+    render(<PlaceSearch board={EMPTY} dispatch={vi.fn()} getViewbox={() => [72.4, 22.9, 72.7, 23.2]} idPrefix="ps" />);
+    search("Bopal");
+    await screen.findByRole("list", { name: "Search results" });
+    expect(String(fetchMock.mock.calls[0][0])).toBe("/api/search-place?q=Bopal&viewbox=72.4000,22.9000,72.7000,23.2000");
+  });
+
+  it("falls back to the padded board area when the map view is not known", async () => {
+    const { fetchMock } = setup(SAMPLE_BOARD);
+    search("Bopal");
+    await screen.findByRole("list", { name: "Search results" });
+    expect(String(fetchMock.mock.calls[0][0])).toMatch(/^\/api\/search-place\?q=Bopal&viewbox=-?\d+\.\d{4},-?\d+\.\d{4},-?\d+\.\d{4},-?\d+\.\d{4}$/);
+  });
+
+  it("shows the full address plus a distance tag so far-away results stand out", async () => {
+    const far = { label: "Bopal, Some Other City, Far State, India", lon: 77.59, lat: 12.97 };
+    setup(SAMPLE_BOARD, async () => json({ places: [PLACES[0], far] }));
+    search("Bopal");
+    const items = within(await screen.findByRole("list", { name: "Search results" })).getAllByRole("listitem");
+    expect(items[0]).toHaveTextContent("South Bopal, Ahmedabad");
+    expect(items[0]).toHaveTextContent(/(<1|\D\d{1,2}) km from board/);
+    expect(items[1]).toHaveTextContent(far.label);
+    expect(items[1]).toHaveTextContent(/\d{3},?\d* km from board/);
+  });
+});
+
+describe("PlaceSearch cooldown and helper types", () => {
+  it("pauses the Search button for about a second after each search", async () => {
+    const { fetchMock } = setup();
+    search("Bopal");
+    const wait = await screen.findByRole("button", { name: "Wait 1s..." });
+    expect(wait).toBeDisabled();
+    fireEvent.click(wait);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(await afterCooldown()).toBeEnabled();
+  });
+
+  it("clears the pause timer on unmount", async () => {
+    setup();
+    search("Bopal");
+    await screen.findByRole("button", { name: "Wait 1s..." });
+    const spy = vi.spyOn(globalThis, "clearTimeout");
+    cleanupAll();
+    expect(spy).toHaveBeenCalled();
+    spy.mockRestore();
+  });
+
+  it("guesses the helper type from the place name and says so", async () => {
+    const { dispatch } = setup(EMPTY, async () =>
+      json({ places: [{ label: "Zydus Hospitals, Thaltej, Ahmedabad, Gujarat, India", lon: 72.5, lat: 23.05 }] }),
+    );
+    search("Zydus");
+    fireEvent.click(await screen.findByRole("button", { name: /\+ Add as Helper: Zydus/ }));
+    expect(dispatch).toHaveBeenCalledWith({
+      type: "addAnchor",
+      anchor: { type: "Hospital", allowedMinutes: 20, label: "Zydus Hospitals, Thaltej", lon: 72.5, lat: 23.05 },
+    });
+    expect(
+      screen.getByText('Added "Zydus Hospitals, Thaltej" as Hospital (20 min). Change type in Homes & Helpers.'),
+    ).toBeInTheDocument();
   });
 });

@@ -88,6 +88,39 @@ describe("SavedBoards compare", () => {
     expect(setItem).not.toHaveBeenCalled();
   });
 
+  it("shows the comparison in the main column, side by side, and keeps it across tab changes", async () => {
+    fireEvent.click(await openSignedIn());
+    const card = (await screen.findByRole("heading", { name: "Comparing: Current Board vs Saved one" })).closest("section")!;
+    expect(card.closest(".workspace__primary")).not.toBeNull();
+    expect(card.closest("[role=tabpanel]")).toBeNull();
+    const grid = card.querySelector(".compare-card__grid")!;
+    expect([...grid.children].map((c) => c.querySelector("h3")?.textContent)).toEqual(["Current Board", SAVED_HEADING]);
+    // Placed below the map and above the home shortlist.
+    const map = screen.getByTestId("map-container");
+    const shortlist = screen.getByRole("heading", { name: "Your shortlisted homes" });
+    expect(map.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(card.compareDocumentPosition(shortlist) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    openTab("Homes & Helpers");
+    expect(screen.getByRole("heading", { name: "Comparing: Current Board vs Saved one" })).toBeInTheDocument();
+  });
+
+  it("checks live times for the current board from inside the comparison", async () => {
+    fireEvent.click(await openSignedIn());
+    await screen.findByRole("heading", { name: SAVED_HEADING });
+    openTab("Homes & Helpers");
+    fireEvent.change(screen.getByLabelText("Label of Bopal"), { target: { value: "Bopal East" } });
+    const currentCol = screen.getByRole("region", { name: "Current Board" });
+    const body = { isolines: [], minutes: [[14, 17, 11, 8, 15], [26, 12, 13, 22, 14], [12, 24, 10, 17, 26]] };
+    const liveFetch = vi.fn(async () => new Response(JSON.stringify(body), { status: 200, headers: { "Content-Type": "application/json" } }));
+    vi.stubGlobal("fetch", liveFetch);
+    fireEvent.click(within(currentCol).getByRole("button", { name: "Check live times for current board" }));
+    expect(await within(currentCol).findByText("Live road drive times")).toBeInTheDocument();
+    expect(liveFetch).toHaveBeenCalledTimes(1);
+    expect(String((liveFetch.mock.calls[0] as unknown[])[0])).toContain("/api/live-check");
+    expect(within(currentCol).queryByRole("button", { name: "Check live times for current board" })).toBeNull();
+    expect(setItem).not.toHaveBeenCalled();
+  });
+
   it("replaces the board when the user switches to the saved board", async () => {
     fireEvent.click(await openSignedIn());
     await screen.findByRole("heading", { name: SAVED_HEADING });

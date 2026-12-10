@@ -18,12 +18,18 @@ export function hintLines(board: Board, hint: Hint): string[] {
     case "relax":
       return hint.increases.map((i) => `Allow ${i.byMinutes} more minutes for ${name(i.anchorId)}`);
     case "critical-fails":
-      return ["Allowing more time for the other helpers does not fix this"];
+      return ["Try adding a closer helper of this type or increasing their max minutes"];
     case "exceeds-limit":
       return [`Needs more than ${MAX_ALLOWED} minutes for ${name(hint.anchorId)}`];
     case "no-route":
       return ["No road route found"];
   }
+}
+
+/** Care margin in words: "6 min spare", "0 min spare", "13 min over limit". */
+export function marginText(careMargin: number | null): string {
+  if (careMargin === null) return "No road route found";
+  return careMargin >= 0 ? `${careMargin} min spare` : `${-careMargin} min over limit`;
 }
 
 interface Props {
@@ -38,7 +44,7 @@ export function ResultsTable({ board, results }: Props) {
   return (
     <div className="table-scroll" role="region" aria-label="Results table" tabIndex={0}>
     <table>
-      <caption>Results for each home</caption>
+      <caption>Drive times for every helper</caption>
       <thead>
         <tr>
           {RESULT_COLUMNS.map((c) => (
@@ -66,7 +72,7 @@ export function ResultsTable({ board, results }: Props) {
                   {r.baseline.map((c) => (
                     <li key={c.anchorId}>
                       {anchorName(board.anchors, c.anchorId)}:{" "}
-                      {c.careMargin === null ? "No road route found" : c.careMargin}
+                      {marginText(c.careMargin)}
                     </li>
                   ))}
                 </ul>

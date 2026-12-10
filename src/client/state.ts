@@ -46,6 +46,7 @@ export type BoardAction =
   | { type: "editHome"; id: string; patch: HomePatch }
   | { type: "setBuffer"; buffer: number }
   | { type: "toggleDisabled"; id: string }
+  | { type: "setScenario"; disabledIds: string[]; buffer: number }
   | { type: "requestStarted" }
   | { type: "requestSucceeded"; liveData: LiveData }
   | { type: "requestFailed"; code: string }
@@ -58,10 +59,50 @@ export const HELPER_LIMIT_MESSAGE = `You already have ${LIMITS.maxAnchors} helpe
 export const SEARCH_HELPER_TYPE: AnchorType = "Caregiver";
 export const SEARCH_HELPER_MINUTES = 20;
 
+const HOSPITAL_WORDS = /hospital|clinic|medical|nursing|health|doctor|pharmacy|trauma|apollo|zydus|shalby|sterling|cims|aiims/i;
+const OFFICE_WORDS = /office|tech park|business|corporate|it park|campus|school|college/i;
+
+/** Default type and max minutes for a searched helper, guessed from its name. */
+export function inferHelperType(label: string): { type: AnchorType; allowedMinutes: number } {
+  if (HOSPITAL_WORDS.test(label)) return { type: "Hospital", allowedMinutes: 20 };
+  if (OFFICE_WORDS.test(label)) return { type: "Office", allowedMinutes: 30 };
+  return { type: SEARCH_HELPER_TYPE, allowedMinutes: SEARCH_HELPER_MINUTES };
+}
+
 export interface SearchedPlace {
   label: string;
   lon: number;
   lat: number;
+}
+
+/**
+ * Short board label from a full OpenStreetMap address: the first two comma-separated parts,
+ * trimmed, at most LIMITS.maxLabel characters (code points). The full address stays in search results.
+ */
+export function shortPlaceLabel(full: string): string {
+  const parts = full
+    .split(",")
+    .map((s) => s.trim())
+    .filter((s) => s.length > 0);
+  const short = parts.slice(0, 2).join(", ");
+  const chars = [...short];
+  if (chars.length <= LIMITS.maxLabel) return short;
+  return chars.slice(0, LIMITS.maxLabel - 1).join("").trimEnd() + "\u2026";
+}
+
+/** "Custom Home 1", "Custom Home 2", ...: the first number not already used by a pin label. */
+export function customLabel(existing: (string | undefined)[], prefix: "Custom Home" | "Custom Helper"): string {
+  const used = new Set(existing.map((l) => (l ?? "").trim().toLowerCase()));
+  let n = 1;
+  while (used.has(`${prefix} ${n}`.toLowerCase())) n += 1;
+  return `${prefix} ${n}`;
+}
+
+/** Pure: the "Rush hour + main caregiver cancels" what-if: first Caregiver unavailable, maximum traffic delay. */
+export const RUSH_HOUR_BUFFER = BUFFER_MAX;
+export function rushHourScenario(board: Board): { type: "setScenario"; disabledIds: string[]; buffer: number } {
+  const main = board.anchors.find((a) => a.type === "Caregiver");
+  return { type: "setScenario", disabledIds: main ? [main.id] : [], buffer: RUSH_HOUR_BUFFER };
 }
 
 /** Pure: the action that adds a searched place, or a limit message when the Board is full. */
@@ -70,7 +111,7 @@ export function addPlace(
   place: SearchedPlace,
   kind: "home" | "helper",
 ): { action: BoardAction; message?: undefined } | { action?: undefined; message: string } {
-  const label = [...place.label].slice(0, LIMITS.maxLabel).join("");
+  const label = shortPlaceLabel(place.label);
   if (kind === "home") {
     if (board.homes.length >= LIMITS.maxHomes) return { message: HOME_LIMIT_MESSAGE };
     return { action: { type: "addHome", home: { label, lon: place.lon, lat: place.lat } } };
@@ -79,7 +120,7 @@ export function addPlace(
   return {
     action: {
       type: "addAnchor",
-      anchor: { type: SEARCH_HELPER_TYPE, label, lon: place.lon, lat: place.lat, allowedMinutes: SEARCH_HELPER_MINUTES },
+      anchor: { ...inferHelperType(place.label), label, lon: place.lon, lat: place.lat },
     },
   };
 }
@@ -178,6 +219,16 @@ export function boardReducer(state: BoardState, action: BoardAction): BoardState
         ? state.disabledIds.filter((d) => d !== action.id)
         : [...state.disabledIds, action.id];
       return { ...state, disabledIds };
+    }
+    case "setScenario": {
+      // One-click what-if: replaces the unavailable helpers and the traffic delay together.
+      const b = action.buffer;
+      if (!Number.isInteger(b) || b < BUFFER_MIN || b > BUFFER_MAX) return state;
+      const toggleable = new Set(
+        board.anchors.filter((a) => a.type === "Caregiver" || a.type === "Hospital").map((a) => a.id),
+      );
+      const disabledIds = [...new Set(action.disabledIds)].filter((id) => toggleable.has(id));
+      return { ...state, buffer: b, disabledIds };
     }
     case "requestStarted":
       return { ...state, request: { kind: "running" } };

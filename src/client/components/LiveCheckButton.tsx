@@ -14,6 +14,8 @@ interface Props {
   dispatch: Dispatch<BoardAction>;
   /** Sends a message to the polite live region. */
   onMessage: (message: string) => void;
+  /** Each increment starts a check, as if the button was clicked (used by the compare card). */
+  runRequest?: number;
   /** Test seam: injected fetch and sleep. Production leaves this unset. */
   runOptions?: Pick<RunOptions, "fetchImpl" | "sleep" | "idempotencyKey">;
 }
@@ -26,22 +28,28 @@ export function retryMessage(n: number): string {
   return `Waking up the backend, retry ${n} of ${MAX_RETRIES}`;
 }
 
-function formatReset(resetsAt: number | null): string {
-  if (resetsAt === null) return "later";
-  const ms = resetsAt < 1e11 ? resetsAt * 1000 : resetsAt;
-  const d = new Date(ms);
-  if (Number.isNaN(d.getTime())) return "later";
-  return `${d.toISOString().slice(0, 16).replace("T", " ")} UTC`;
+/** "in about 24 minutes", "in about 2 hours", "in less than a minute", or "shortly" when unknown. */
+export function timeUntil(resetsAt: number | null, now: number = Date.now()): string {
+  if (resetsAt === null || !Number.isFinite(resetsAt)) return "shortly";
+  const ms = (resetsAt < 1e11 ? resetsAt * 1000 : resetsAt) - now;
+  if (!Number.isFinite(ms) || ms <= 0) return "shortly";
+  if (ms <= 60_000) return "in less than a minute";
+  const minutes = Math.ceil(ms / 60_000);
+  if (minutes < 90) return `in about ${minutes} minutes`;
+  const hours = Math.round(minutes / 60);
+  return `in about ${hours} hours`;
 }
 
-export function rateLimitMessage(limit: "client" | "global" | null, resetsAt: number | null): string {
+export function rateLimitMessage(
+  limit: "client" | "global" | null,
+  resetsAt: number | null,
+  now: number = Date.now(),
+): string {
   const which =
-    limit === "client"
-      ? "The hourly limit for this connection was reached"
-      : limit === "global"
-        ? "The daily limit for all visitors was reached"
-        : "A rate limit was reached";
-  return `${which}. It resets at ${formatReset(resetsAt)}. Sample mode is shown.`;
+    limit === "global"
+      ? "Today's live check limit for all visitors was reached"
+      : "You reached the live check limit";
+  return `${which}. Try again ${timeUntil(resetsAt, now)}. Sample times are shown until then.`;
 }
 
 /** Maps an outcome to a user message and reducer actions. Exported for tests. */
@@ -71,13 +79,21 @@ export function applyOutcome(
   }
 }
 
-export function LiveCheckButton({ board, running, submittable, dispatch, onMessage, runOptions }: Props) {
+export function LiveCheckButton({ board, running, submittable, dispatch, onMessage, runOptions, runRequest = 0 }: Props) {
   const [retry, setRetry] = useState<number | null>(null);
   const [failure, setFailure] = useState<{ message: string; canRetry: boolean } | null>(null);
   const boardRef = useRef(board);
   useEffect(() => {
     boardRef.current = board;
   }, [board]);
+
+  const lastRunRequest = useRef(runRequest);
+  useEffect(() => {
+    if (runRequest === lastRunRequest.current) return;
+    lastRunRequest.current = runRequest;
+    if (!running && submittable) void run();
+    // run reads the latest board from props; only a new request should start it.
+  }, [runRequest]);
 
   async function run() {
     const sent = board;
@@ -102,14 +118,19 @@ export function LiveCheckButton({ board, running, submittable, dispatch, onMessa
         return;
       }
       const result = applyOutcome(outcome, dispatch);
-      onMessage(result.message);
-      if (outcome.kind !== "success") setFailure(result);
+      // One visible place per message: success goes to the status strip; failures show only in
+      // the alert below the button (role="alert" already announces them).
+      if (outcome.kind === "success") onMessage(result.message);
+      else {
+        onMessage("");
+        setFailure(result);
+      }
     } catch {
       setRetry(null);
       dispatch({ type: "requestFailed", code: "ERROR" });
       const result = { message: "The real drive times check could not be completed.", canRetry: true };
       setFailure(result);
-      onMessage(result.message);
+      onMessage("");
     }
   }
 
@@ -130,8 +151,8 @@ export function LiveCheckButton({ board, running, submittable, dispatch, onMessa
       </button>
       {running && (
         <p className="live-bar__progress">
-          <progress aria-label="Checking real drive times" />{" "}
-          {retry !== null ? retryMessage(retry) : "Checking routes..."}
+          {/* The progress text itself is shown once, in the status strip. */}
+          <progress aria-label={retry !== null ? retryMessage(retry) : "Checking real drive times"} />
         </p>
       )}
       {!running && failure && (

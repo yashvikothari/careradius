@@ -23,7 +23,7 @@ export function HomeList({ homes, dispatch }: Props) {
           const name = homeName(homes, h.id);
           return (
             <li key={h.id} className="editor-row">
-              <label>
+              <label className="editor-row__name">
                 Name
                 <input
                   type="text"

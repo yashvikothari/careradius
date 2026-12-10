@@ -3,9 +3,8 @@
 // Lazy-only: loaded through import() after the user opens the panel.
 // This chunk is the only client code that touches src/persistence.
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import type { Board, MinutesMatrix } from "../../engine/types";
+import type { Board } from "../../engine/types";
 import { LIMITS } from "../../validation/limits";
-import { CompareCard } from "./CompareCard";
 import { friendlyAuthError, PASSWORD_HELP, validateCredentials } from "./credentials";
 
 interface AuthUserInfo {
@@ -33,25 +32,21 @@ interface Props {
   onLoadBoard: (board: Board) => void;
   /** Sends a message to the polite live region. */
   onMessage: (message: string) => void;
-  /** Active minutes, Extra traffic delay, and basis of the current Board (for Compare). */
-  minutes?: MinutesMatrix | null;
-  buffer?: number;
-  basis?: "sample" | "live";
+  /** Shows a saved board next to the current one (rendered in the main column, not here). */
+  onCompare?: (saved: { name: string; board: Board }) => void;
 }
 
 const LOAD_LIMIT_MESSAGE = "Could not load board";
 
-export default function SavedBoardsPanel({ board, onLoadBoard, onMessage, minutes = null, buffer = 0, basis = "sample" }: Props) {
+export default function SavedBoardsPanel({ board, onLoadBoard, onMessage, onCompare }: Props) {
   const [user, setUser] = useState<AuthUserInfo | null>(null);
   const [checking, setChecking] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [info, setInfo] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
   const [boards, setBoards] = useState<BoardSummary[]>([]);
-  const [compare, setCompare] = useState<{ name: string; board: Board } | null>(null);
   const mounted = useRef(true);
 
   useEffect(() => {
@@ -61,15 +56,14 @@ export default function SavedBoardsPanel({ board, onLoadBoard, onMessage, minute
     };
   }, []);
 
+  // One visible place per message: errors in this panel's alert, successes in the app's status strip.
   function fail(message: string) {
     setError(message);
-    setInfo("");
-    onMessage(message);
+    onMessage("");
   }
 
   function ok(message: string) {
     setError("");
-    setInfo(message);
     onMessage(message);
   }
 
@@ -178,8 +172,8 @@ export default function SavedBoardsPanel({ board, onLoadBoard, onMessage, minute
     ) {
       return fail(LOAD_LIMIT_MESSAGE);
     }
-    setCompare({ name: summary.name, board: res.value.board });
-    ok(`Comparing "${summary.name}".`);
+    onCompare?.({ name: summary.name, board: res.value.board });
+    ok(`Comparing "${summary.name}". The comparison is shown below the map.`);
   }
 
   async function handleDelete(summary: BoardSummary) {
@@ -271,21 +265,7 @@ export default function SavedBoardsPanel({ board, onLoadBoard, onMessage, minute
           )}
         </div>
       )}
-      {compare && (
-        <CompareCard
-          current={{ board, minutes, basis }}
-          buffer={buffer}
-          saved={compare}
-          onSwitch={() => {
-            onLoadBoard(compare.board);
-            ok(`Switched to "${compare.name}".`);
-            setCompare(null);
-          }}
-          onClose={() => setCompare(null)}
-        />
-      )}
       {error && <p role="alert">{error}</p>}
-      {info && !error && <p role="status">{info}</p>}
     </div>
   );
 }
