@@ -1,6 +1,7 @@
 # CareRadius: Care-Network Resilience Engine
 
 **Live production:** [https://careradius.amplify.app](https://careradius.amplify.app) (AWS Amplify Gen 3, `ap-south-1`)
+https://youtu.be/VPXxogLYGcE
 
 Standard maps show travel time on a calm day, with everyone available. CareRadius lets a family compare up to 3 shortlisted homes against real drive-time reach zones for their helpers (caregivers, hospitals, offices) and test what stays safe when a key caregiver cancels or rush-hour traffic hits.
 
