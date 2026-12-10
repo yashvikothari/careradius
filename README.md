@@ -15,23 +15,24 @@ Standard maps show travel time on a calm day, with everyone available. CareRadiu
 ## Architecture overview
 
 ```mermaid
+%%{init: {'flowchart': {'htmlLabels': false}}}%%
 flowchart LR
-  subgraph Browser["Browser: Next.js client"]
-    UI["React UI + MapLibre GL"]
-    ENG["Deterministic resilience engine (src/engine)"]
+  subgraph Browser["Browser (Next.js client)"]
+    UI["React UI +<br/>MapLibre GL"]
+    ENG["Deterministic<br/>resilience engine<br/>(src/engine)"]
   end
-  subgraph Server["Next.js API routes on Amplify Gen 3 compute"]
-    LC["POST /api/live-check"]
-    SP["GET /api/search-place"]
+  subgraph Server["API routes (Amplify Gen 3)"]
+    LC["POST<br/>/api/live-check"]
+    SP["GET<br/>/api/search-place"]
   end
   UI --> ENG
   UI -- "on click only" --> LC
   UI -- "on submit only" --> SP
-  UI -- "sign-in and saved boards, lazy-loaded" --> BE["Amplify Gen 3 backend: Auth + Postgres with RLS"]
-  LC --> DDB[("DynamoDB careradius-rate-limits")]
-  LC --> GEO["Amazon Location Service Geo-Routes"]
-  SP --> OSM["OpenStreetMap Nominatim"]
-  UI --> TILES["OpenFreeMap basemap tiles"]
+  UI -- "sign-in & saved boards<br/>(lazy-loaded)" --> BE[("Amplify Gen 3:<br/>Auth + Postgres<br/>with RLS")]
+  LC --> DDB[("DynamoDB<br/>careradius-<br/>rate-limits")]
+  LC --> GEO["Amazon Location<br/>Geo-Routes"]
+  SP --> OSM["OpenStreetMap<br/>Nominatim"]
+  UI --> TILES["OpenFreeMap<br/>basemap tiles"]
 ```
 
 The server returns only drive-time minutes and reach-zone polygons. Status classification ("Safe", "At Risk", "Too Far") always runs in the browser with the same engine used in Sample Mode. Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
